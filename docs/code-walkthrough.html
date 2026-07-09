@@ -1,0 +1,1451 @@
+<title>Code Walkthrough — GitHub Profile Analyzer</title>
+<style>
+  :root {
+    --paper: #eef0ec;
+    --surface: #ffffff;
+    --surface-2: #f7f8f5;
+    --ink: #1b2420;
+    --muted: #5c6b63;
+    --line: #d7dcd4;
+    --accent: #b3541e;
+    --accent-2: #2f6f5e;
+    --accent-soft: #f6e4d7;
+    --accent2-soft: #e1eeea;
+    --code-bg: #17211d;
+    --code-ink: #dfe6e0;
+    --radius: 10px;
+    --font-display: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #14181a;
+      --surface: #1b2220;
+      --surface-2: #202826;
+      --ink: #e9ece7;
+      --muted: #93a39a;
+      --line: #2b332f;
+      --accent: #e2915a;
+      --accent-2: #6fbfa3;
+      --accent-soft: rgba(226,145,90,0.16);
+      --accent2-soft: rgba(111,191,163,0.16);
+      --code-bg: #0f1512;
+      --code-ink: #d9e2db;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #14181a;
+    --surface: #1b2220;
+    --surface-2: #202826;
+    --ink: #e9ece7;
+    --muted: #93a39a;
+    --line: #2b332f;
+    --accent: #e2915a;
+    --accent-2: #6fbfa3;
+    --accent-soft: rgba(226,145,90,0.16);
+    --accent2-soft: rgba(111,191,163,0.16);
+    --code-bg: #0f1512;
+    --code-ink: #d9e2db;
+  }
+  :root[data-theme="light"] {
+    --paper: #eef0ec;
+    --surface: #ffffff;
+    --surface-2: #f7f8f5;
+    --ink: #1b2420;
+    --muted: #5c6b63;
+    --line: #d7dcd4;
+    --accent: #b3541e;
+    --accent-2: #2f6f5e;
+    --accent-soft: #f6e4d7;
+    --accent2-soft: #e1eeea;
+    --code-bg: #17211d;
+    --code-ink: #dfe6e0;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15.5px;
+    line-height: 1.6;
+  }
+  h1, h2, h3 { font-family: var(--font-display); color: var(--ink); font-weight: 600; text-wrap: balance; margin: 0; }
+  a { color: var(--accent-2); }
+  code { font-family: var(--font-mono); }
+
+  .shell { display: grid; grid-template-columns: 260px 1fr; max-width: 1280px; margin: 0 auto; }
+
+  nav.sidebar {
+    position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+    padding: 32px 20px 40px; border-right: 1px solid var(--line);
+  }
+  .brand { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; }
+  .navgroup { margin-bottom: 22px; }
+  .navgroup h4 { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  .navgroup a {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 13px; color: var(--ink);
+    text-decoration: none; padding: 5px 0; opacity: .82;
+  }
+  .navgroup a:hover { opacity: 1; color: var(--accent-2); }
+  .navdot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); flex: 0 0 auto; }
+  .navdot.be { background: var(--accent-2); }
+  .navdot.fe { background: var(--accent); }
+
+  main.content { padding: 56px 56px 140px; min-width: 0; }
+
+  .intro { max-width: 68ch; margin-bottom: 40px; }
+  .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 10px; }
+  .intro h1 { font-size: 34px; margin-bottom: 14px; }
+  .intro p { color: var(--muted); font-size: 16px; margin: 0 0 12px; }
+  .intro .lede { color: var(--ink); font-size: 17px; }
+
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 18px; margin: 26px 0 48px; max-width: 68ch;
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+
+  section.file { padding: 40px 0; border-bottom: 1px solid var(--line); max-width: 880px; }
+  section.file:first-of-type { padding-top: 0; }
+  .file-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .path { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--ink); }
+  .badge {
+    font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em;
+    padding: 3px 9px; border-radius: 999px; font-weight: 600;
+  }
+  .b-be { background: var(--accent2-soft); color: var(--accent-2); }
+  .b-fe { background: var(--accent-soft); color: var(--accent); }
+  .purpose { color: var(--muted); margin: 4px 0 18px; max-width: 62ch; font-size: 15px; }
+
+  pre.code {
+    font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7;
+    background: var(--code-bg); color: var(--code-ink);
+    padding: 18px 20px; border-radius: var(--radius);
+    overflow-x: auto; white-space: pre; margin: 0 0 20px;
+  }
+
+  .notes { display: flex; flex-direction: column; gap: 11px; }
+  .note { display: flex; gap: 14px; align-items: flex-start; }
+  .range {
+    flex: 0 0 auto; font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+    color: var(--accent-2); background: var(--accent2-soft);
+    padding: 3px 9px; border-radius: 6px; min-width: 4.6em; text-align: center; margin-top: 1px;
+  }
+  .note p { margin: 0; color: var(--ink); max-width: 60ch; font-size: 14.5px; }
+
+  .wrapup { max-width: 68ch; padding: 48px 0 20px; }
+  .wrapup h2 { font-size: 24px; margin-bottom: 14px; }
+  .wrapup p { color: var(--ink); margin: 0 0 14px; font-size: 15.5px; }
+  .wrapup ol { padding-left: 20px; color: var(--ink); }
+  .wrapup li { margin-bottom: 8px; }
+
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    nav.sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+    main.content { padding: 40px 22px 100px; }
+  }
+</style>
+
+<div class="shell">
+  <nav class="sidebar">
+    <div class="brand">GitHub Profile Analyzer</div>
+
+    <div class="navgroup">
+      <a href="#intro">Overview</a>
+    </div>
+
+    <div class="navgroup">
+      <h4>Backend (FastAPI)</h4>
+      <a href="#config"><span class="navdot be"></span>config.py</a>
+      <a href="#schemas"><span class="navdot be"></span>schemas.py</a>
+      <a href="#url-parser"><span class="navdot be"></span>url_parser.py</a>
+      <a href="#github-service"><span class="navdot be"></span>github_service.py</a>
+      <a href="#llm-service"><span class="navdot be"></span>llm_service.py</a>
+      <a href="#analyze-router"><span class="navdot be"></span>analyze.py</a>
+      <a href="#main-py"><span class="navdot be"></span>main.py</a>
+    </div>
+
+    <div class="navgroup">
+      <h4>Frontend (Next.js)</h4>
+      <a href="#types-ts"><span class="navdot fe"></span>types.ts</a>
+      <a href="#api-ts"><span class="navdot fe"></span>api.ts</a>
+      <a href="#repo-form"><span class="navdot fe"></span>RepoForm.tsx</a>
+      <a href="#loading-state"><span class="navdot fe"></span>LoadingState.tsx</a>
+      <a href="#error-alert"><span class="navdot fe"></span>ErrorAlert.tsx</a>
+      <a href="#user-info-card"><span class="navdot fe"></span>UserInfoCard.tsx</a>
+      <a href="#skill-card"><span class="navdot fe"></span>SkillCard.tsx</a>
+      <a href="#tech-stack-grid"><span class="navdot fe"></span>TechStackGrid.tsx</a>
+      <a href="#summary-card"><span class="navdot fe"></span>SummaryCard.tsx</a>
+      <a href="#dashboard-tsx"><span class="navdot fe"></span>Dashboard.tsx</a>
+      <a href="#page-tsx"><span class="navdot fe"></span>page.tsx</a>
+      <a href="#layout-tsx"><span class="navdot fe"></span>layout.tsx</a>
+    </div>
+
+    <div class="navgroup">
+      <a href="#wrapup">Putting it together</a>
+    </div>
+  </nav>
+
+  <main class="content">
+    <div class="intro" id="intro">
+      <div class="kicker">Code Walkthrough</div>
+      <h1>How GitHub Profile Analyzer works, file by file</h1>
+      <p class="lede">This page explains every source file in the project in plain English —
+      what each line does, not just what the feature is. It follows the same file order the
+      app actually runs in: backend first (where the real logic lives), then frontend.</p>
+      <p>Under each code block you'll find short notes labeled with the exact line numbers
+      they explain, so you can match code to explanation as you read.</p>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="badge b-be">Backend</span> Python / FastAPI file</div>
+      <div class="legend-item"><span class="badge b-fe">Frontend</span> TypeScript / React file</div>
+      <div class="legend-item"><span class="range">L1&ndash;5</span> line numbers a note explains</div>
+    </div>
+
+    <!-- ================= BACKEND ================= -->
+
+    <section class="file" id="config">
+      <div class="file-head"><span class="path">backend/app/config.py</span><span class="badge b-be">Backend</span></div>
+      <p class="purpose">Reads configuration (the OpenAI key, model name, and allowed frontend URLs) from a .env file, one time, for the whole app to share.</p>
+<pre class="code">  1 │ from pydantic_settings import BaseSettings, SettingsConfigDict
+  2 │
+  3 │
+  4 │ class Settings(BaseSettings):
+  5 │     openai_api_key: str = ""
+  6 │     openai_model: str = "gpt-4o-mini"
+  7 │     cors_origins: str = "http://localhost:3000"
+  8 │
+  9 │     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+ 10 │
+ 11 │     @property
+ 12 │     def cors_origins_list(self) -&gt; list[str]:
+ 13 │         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+ 14 │
+ 15 │
+ 16 │ settings = Settings()</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L1</span><p>Imports two helpers from the pydantic-settings library: <code>BaseSettings</code>, a base class that can read its values from environment variables, and <code>SettingsConfigDict</code>, used to configure exactly how it reads them.</p></div>
+        <div class="note"><span class="range">L4&ndash;7</span><p>Defines a <code>Settings</code> class. Each attribute is one configuration value with a default: the OpenAI key (empty until you set it), which OpenAI model to call, and which frontend web addresses are allowed to call this API.</p></div>
+        <div class="note"><span class="range">L9</span><p>Tells pydantic-settings to read these values from a file named <code>.env</code>, and to quietly ignore any other variables in that file it doesn't recognize.</p></div>
+        <div class="note"><span class="range">L11&ndash;13</span><p><code>cors_origins</code> is stored as one comma-separated string. This computed property splits it into a clean list of URLs, trimming stray spaces and dropping empty entries.</p></div>
+        <div class="note"><span class="range">L16</span><p>Creates one shared <code>settings</code> object the moment this file is loaded. Every other file imports this exact object instead of re-reading the .env file itself.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="schemas">
+      <div class="file-head"><span class="path">backend/app/models/schemas.py</span><span class="badge b-be">Backend</span></div>
+      <p class="purpose">Defines the exact shape of every piece of data the API accepts or returns, using Pydantic so it's validated automatically.</p>
+<pre class="code">  1 │ from typing import Optional
+  2 │
+  3 │ from pydantic import BaseModel, ConfigDict, Field
+  4 │
+  5 │
+  6 │ class AnalyzeRequest(BaseModel):
+  7 │     repo_url: str = Field(..., min_length=1)
+  8 │     github_token: Optional[str] = None
+  9 │
+ 10 │
+ 11 │ class GithubUserInfo(BaseModel):
+ 12 │     model_config = ConfigDict(extra="ignore")
+ 13 │
+ 14 │     login: str
+ 15 │     name: Optional[str] = None
+ 16 │     avatar_url: Optional[str] = None
+ 17 │     bio: Optional[str] = None
+ 18 │     company: Optional[str] = None
+ 19 │     location: Optional[str] = None
+ 20 │     blog: Optional[str] = None
+ 21 │     public_repos: int = 0
+ 22 │     followers: int = 0
+ 23 │     following: int = 0
+ 24 │     created_at: Optional[str] = None
+ 25 │     html_url: Optional[str] = None
+ 26 │
+ 27 │
+ 28 │ class RepoInfo(BaseModel):
+ 29 │     model_config = ConfigDict(extra="ignore")
+ 30 │
+ 31 │     name: str
+ 32 │     full_name: Optional[str] = None
+ 33 │     description: Optional[str] = None
+ 34 │     html_url: Optional[str] = None
+ 35 │     stargazers_count: int = 0
+ 36 │     forks_count: int = 0
+ 37 │     watchers_count: int = 0
+ 38 │     open_issues_count: int = 0
+ 39 │     language: Optional[str] = None
+ 40 │     topics: list[str] = Field(default_factory=list)
+ 41 │     created_at: Optional[str] = None
+ 42 │     updated_at: Optional[str] = None
+ 43 │     default_branch: Optional[str] = None
+ 44 │
+ 45 │
+ 46 │ class SkillItem(BaseModel):
+ 47 │     skill: str
+ 48 │     level: str
+ 49 │     evidence: str
+ 50 │
+ 51 │
+ 52 │ class TechStack(BaseModel):
+ 53 │     languages: list[str] = Field(default_factory=list)
+ 54 │     frameworks: list[str] = Field(default_factory=list)
+ 55 │     tools: list[str] = Field(default_factory=list)
+ 56 │     databases: list[str] = Field(default_factory=list)
+ 57 │
+ 58 │
+ 59 │ class AnalysisResult(BaseModel):
+ 60 │     skill_card: list[SkillItem]
+ 61 │     tech_stack: TechStack
+ 62 │     summary: str
+ 63 │
+ 64 │
+ 65 │ class AnalyzeResponse(BaseModel):
+ 66 │     user: GithubUserInfo
+ 67 │     repo: RepoInfo
+ 68 │     languages: dict[str, float]
+ 69 │     analysis: AnalysisResult</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L1&ndash;3</span><p><code>Optional</code> marks a field that's allowed to be missing. <code>BaseModel</code>, <code>ConfigDict</code>, and <code>Field</code> come from Pydantic, the library that validates and shapes all this data.</p></div>
+        <div class="note"><span class="range">L6&ndash;8</span><p><code>AnalyzeRequest</code> is what the frontend must send: a <code>repo_url</code> (required, at least 1 character) and an optional <code>github_token</code>.</p></div>
+        <div class="note"><span class="range">L11&ndash;25</span><p><code>GithubUserInfo</code> mirrors a GitHub user profile. <code>extra="ignore"</code> means GitHub's real API response has dozens of extra fields we don't need &mdash; they're silently dropped instead of causing an error. Every field below matches a field GitHub itself returns.</p></div>
+        <div class="note"><span class="range">L28&ndash;43</span><p><code>RepoInfo</code> is the same idea for a repository: name, description, star/fork counts, topics, and so on. <code>topics</code> defaults to an empty list if GitHub returns none.</p></div>
+        <div class="note"><span class="range">L46&ndash;49</span><p><code>SkillItem</code> is one AI-inferred skill: its name, a level, and a sentence of evidence explaining why it was included.</p></div>
+        <div class="note"><span class="range">L52&ndash;56</span><p><code>TechStack</code> is four buckets of detected technology &mdash; languages, frameworks, tools, databases &mdash; each just a list of names.</p></div>
+        <div class="note"><span class="range">L59&ndash;62</span><p><code>AnalysisResult</code> bundles the AI's full output: the skill list, the tech stack, and the summary paragraph.</p></div>
+        <div class="note"><span class="range">L65&ndash;69</span><p><code>AnalyzeResponse</code> is the single object sent back to the frontend for one analysis &mdash; the user, the repo, the language percentages, and the AI's analysis. The whole dashboard is built from this one object.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="url-parser">
+      <div class="file-head"><span class="path">backend/app/utils/url_parser.py</span><span class="badge b-be">Backend</span></div>
+      <p class="purpose">Turns whatever URL format a user pastes in into a clean (owner, repo) pair.</p>
+<pre class="code">  1 │ import re
+  2 │
+  3 │ _GITHUB_URL_RE = re.compile(
+  4 │     r"^(?:https?://)?(?:www\.)?github\.com/"
+  5 │     r"(?P&lt;owner&gt;[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)/"
+  6 │     r"(?P&lt;repo&gt;[A-Za-z0-9_.-]+?)"
+  7 │     r"(?:\.git)?/?(?:[/?#].*)?$"
+  8 │ )
+  9 │
+ 10 │ _SHORTHAND_RE = re.compile(
+ 11 │     r"^(?P&lt;owner&gt;[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)/"
+ 12 │     r"(?P&lt;repo&gt;[A-Za-z0-9_.-]+)$"
+ 13 │ )
+ 14 │
+ 15 │
+ 16 │ def parse_github_repo_url(url: str) -&gt; tuple[str, str]:
+ 17 │     """Extract (owner, repo) from a GitHub repo URL or an "owner/repo" shorthand."""
+ 18 │     candidate = url.strip()
+ 19 │     if not candidate:
+ 20 │         raise ValueError("Repository URL is required.")
+ 21 │
+ 22 │     match = _GITHUB_URL_RE.match(candidate) or _SHORTHAND_RE.match(candidate)
+ 23 │     if not match:
+ 24 │         raise ValueError(
+ 25 │             "Invalid GitHub repository URL. Expected a format like "
+ 26 │             "https://github.com/owner/repo or owner/repo."
+ 27 │         )
+ 28 │
+ 29 │     return match.group("owner"), match.group("repo")</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L1</span><p>Imports Python's regular-expression module &mdash; used to match text patterns.</p></div>
+        <div class="note"><span class="range">L3&ndash;8</span><p>A pattern that matches a full GitHub URL in many shapes: with or without <code>https://</code>, with or without <code>www.</code>, ignoring a trailing <code>.git</code>, a trailing slash, or an extra path like <code>/tree/main</code>. It captures two named pieces: <code>owner</code> and <code>repo</code>.</p></div>
+        <div class="note"><span class="range">L10&ndash;13</span><p>A second, simpler pattern for when someone just types <code>owner/repo</code> with no URL at all.</p></div>
+        <div class="note"><span class="range">L16&ndash;17</span><p>The function every other file calls. The docstring (the quoted text right under the definition) explains what it returns.</p></div>
+        <div class="note"><span class="range">L18&ndash;20</span><p>Trims whitespace from the input. If nothing is left, it fails immediately with a clear error instead of trying to match an empty string.</p></div>
+        <div class="note"><span class="range">L22</span><p>Tries the full-URL pattern first; if that doesn't match, falls back to the shorthand pattern.</p></div>
+        <div class="note"><span class="range">L23&ndash;27</span><p>If neither pattern matched, raises an error telling the user exactly what format is expected.</p></div>
+        <div class="note"><span class="range">L29</span><p>On success, returns the two captured pieces as a pair &mdash; for example <code>("facebook", "react")</code>.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="github-service">
+      <div class="file-head"><span class="path">backend/app/services/github_service.py</span><span class="badge b-be">Backend</span></div>
+      <p class="purpose">Everything that talks to GitHub lives here: fetching the repo, the owner, languages, README, and dependency files &mdash; all without ever cloning the repository.</p>
+<pre class="code">  1 │ import asyncio
+  2 │ import base64
+  3 │ from typing import Any, Optional
+  4 │
+  5 │ import httpx
+  6 │
+  7 │ GITHUB_API_BASE = "https://api.github.com"
+  8 │
+  9 │ MANIFEST_FILES = [
+ 10 │     "package.json",
+ 11 │     "requirements.txt",
+ 12 │     "pyproject.toml",
+ 13 │     "Pipfile",
+ 14 │     "go.mod",
+ 15 │     "Cargo.toml",
+ 16 │     "pom.xml",
+ 17 │     "build.gradle",
+ 18 │     "build.gradle.kts",
+ 19 │     "Gemfile",
+ 20 │     "composer.json",
+ 21 │ ]
+ 22 │
+ 23 │ README_CHAR_LIMIT = 3000
+ 24 │ MANIFEST_CHAR_LIMIT = 1500
+ 25 │
+ 26 │
+ 27 │ class GithubServiceError(Exception):
+ 28 │     def __init__(self, status_code: int, message: str):
+ 29 │         self.status_code = status_code
+ 30 │         self.message = message
+ 31 │         super().__init__(message)
+ 32 │
+ 33 │
+ 34 │ class NotFoundError(GithubServiceError):
+ 35 │     def __init__(self, message: str):
+ 36 │         super().__init__(404, message)
+ 37 │
+ 38 │
+ 39 │ class RateLimitError(GithubServiceError):
+ 40 │     def __init__(self):
+ 41 │         super().__init__(
+ 42 │             429,
+ 43 │             "GitHub API rate limit exceeded. Provide a personal access token to "
+ 44 │             "increase the limit and try again.",
+ 45 │         )
+ 46 │
+ 47 │
+ 48 │ def _build_headers(token: Optional[str]) -&gt; dict[str, str]:
+ 49 │     headers = {
+ 50 │         "Accept": "application/vnd.github+json",
+ 51 │         "X-GitHub-Api-Version": "2022-11-28",
+ 52 │         "User-Agent": "github-profile-analyzer",
+ 53 │     }
+ 54 │     if token:
+ 55 │         headers["Authorization"] = f"Bearer {token}"
+ 56 │     return headers
+ 57 │
+ 58 │
+ 59 │ async def _request(client: httpx.AsyncClient, path: str, subject: str = "Resource") -&gt; Any:
+ 60 │     try:
+ 61 │         response = await client.get(path)
+ 62 │     except httpx.HTTPError as exc:
+ 63 │         raise GithubServiceError(502, f"Failed to reach GitHub API: {exc}") from exc
+ 64 │
+ 65 │     if response.status_code == 404:
+ 66 │         raise NotFoundError(f"{subject} not found on GitHub.")
+ 67 │     if response.status_code == 403 and response.headers.get("X-RateLimit-Remaining") == "0":
+ 68 │         raise RateLimitError()
+ 69 │     if response.status_code == 401:
+ 70 │         raise GithubServiceError(401, "Invalid GitHub token provided.")
+ 71 │     if response.status_code &gt;= 400:
+ 72 │         raise GithubServiceError(
+ 73 │             response.status_code, f"GitHub API error ({response.status_code}): {response.text[:200]}"
+ 74 │         )
+ 75 │     return response.json()
+ 76 │
+ 77 │
+ 78 │ def _decode_content(file_json: dict) -&gt; str:
+ 79 │     content = file_json.get("content", "")
+ 80 │     encoding = file_json.get("encoding", "base64")
+ 81 │     if encoding != "base64" or not content:
+ 82 │         return content or ""
+ 83 │     try:
+ 84 │         return base64.b64decode(content).decode("utf-8", errors="ignore")
+ 85 │     except (ValueError, UnicodeDecodeError):
+ 86 │         return ""
+ 87 │
+ 88 │
+ 89 │ def compute_language_percentages(languages: dict[str, int]) -&gt; dict[str, float]:
+ 90 │     total = sum(languages.values())
+ 91 │     if total &lt;= 0:
+ 92 │         return {}
+ 93 │     ranked = sorted(languages.items(), key=lambda item: item[1], reverse=True)
+ 94 │     return {name: round(count / total * 100, 1) for name, count in ranked}
+ 95 │
+ 96 │
+ 97 │ async def _fetch_manifest_files(
+ 98 │     client: httpx.AsyncClient, owner: str, repo: str, root_contents: list[dict]
+ 99 │ ) -&gt; dict[str, str]:
+100 │     file_names = {
+101 │         entry["name"]
+102 │         for entry in root_contents
+103 │         if isinstance(entry, dict) and entry.get("type") == "file" and entry.get("name") in MANIFEST_FILES
+104 │     }
+105 │     if not file_names:
+106 │         return {}
+107 │
+108 │     async def fetch_one(name: str) -&gt; tuple[str, Optional[str]]:
+109 │         try:
+110 │             file_json = await _request(client, f"/repos/{owner}/{repo}/contents/{name}", name)
+111 │             return name, _decode_content(file_json)[:MANIFEST_CHAR_LIMIT]
+112 │         except GithubServiceError:
+113 │             return name, None
+114 │
+115 │     results = await asyncio.gather(*(fetch_one(name) for name in file_names))
+116 │     return {name: content for name, content in results if content}
+117 │
+118 │
+119 │ async def _fetch_ci_signal(client: httpx.AsyncClient, owner: str, repo: str, root_contents: list[dict]) -&gt; bool:
+120 │     has_github_dir = any(
+121 │         isinstance(entry, dict) and entry.get("name") == ".github" and entry.get("type") == "dir"
+122 │         for entry in root_contents
+123 │     )
+124 │     if not has_github_dir:
+125 │         return False
+126 │     try:
+127 │         workflows = await _request(client, f"/repos/{owner}/{repo}/contents/.github/workflows", "Workflows")
+128 │         return isinstance(workflows, list) and len(workflows) &gt; 0
+129 │     except GithubServiceError:
+130 │         return False
+131 │
+132 │
+133 │ async def fetch_repo_data(owner: str, repo: str, token: Optional[str]) -&gt; dict[str, Any]:
+134 │     headers = _build_headers(token)
+135 │     async with httpx.AsyncClient(
+136 │         base_url=GITHUB_API_BASE, headers=headers, timeout=15.0, follow_redirects=True
+137 │     ) as client:
+138 │         repo_info, user_info = await asyncio.gather(
+139 │             _request(client, f"/repos/{owner}/{repo}", f"Repository '{owner}/{repo}'"),
+140 │             _request(client, f"/users/{owner}", f"User '{owner}'"),
+141 │         )
+142 │
+143 │         try:
+144 │             languages = await _request(client, f"/repos/{owner}/{repo}/languages", "Languages")
+145 │         except NotFoundError:
+146 │             languages = {}
+147 │
+148 │         try:
+149 │             root_contents = await _request(client, f"/repos/{owner}/{repo}/contents", "Root contents")
+150 │             if not isinstance(root_contents, list):
+151 │                 root_contents = []
+152 │         except NotFoundError:
+153 │             root_contents = []
+154 │
+155 │         try:
+156 │             readme_json = await _request(client, f"/repos/{owner}/{repo}/readme", "README")
+157 │             readme_text = _decode_content(readme_json)[:README_CHAR_LIMIT]
+158 │         except NotFoundError:
+159 │             readme_text = ""
+160 │
+161 │         manifest_files, has_ci_workflows = await asyncio.gather(
+162 │             _fetch_manifest_files(client, owner, repo, root_contents),
+163 │             _fetch_ci_signal(client, owner, repo, root_contents),
+164 │         )
+165 │
+166 │         has_dockerfile = any(
+167 │             isinstance(entry, dict) and entry.get("name") == "Dockerfile" and entry.get("type") == "file"
+168 │             for entry in root_contents
+169 │         )
+170 │
+171 │     return {
+172 │         "repo_info": repo_info,
+173 │         "user_info": user_info,
+174 │         "languages_pct": compute_language_percentages(languages),
+175 │         "readme_text": readme_text,
+176 │         "manifest_files": manifest_files,
+177 │         "has_dockerfile": has_dockerfile,
+178 │         "has_ci_workflows": has_ci_workflows,
+179 │     }</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L1&ndash;5</span><p>Imports <code>asyncio</code> (to run several network calls at the same time), <code>base64</code> (GitHub sends file contents base64-encoded), and <code>httpx</code>, an HTTP client that supports <code>async</code> requests.</p></div>
+        <div class="note"><span class="range">L9&ndash;21</span><p>A fixed list of dependency-manifest filenames the app recognizes &mdash; <code>package.json</code> for Node, <code>requirements.txt</code> for Python, <code>go.mod</code> for Go, and so on. If one of these exists at the repo root, its contents get sent to the AI later.</p></div>
+        <div class="note"><span class="range">L23&ndash;24</span><p>Caps on how much text is pulled from the README and from each manifest file, so the eventual request to OpenAI stays a reasonable size.</p></div>
+        <div class="note"><span class="range">L27&ndash;31</span><p><code>GithubServiceError</code> is a custom error that carries both an HTTP status code and a message, so the layer above can turn it directly into the right HTTP response.</p></div>
+        <div class="note"><span class="range">L34&ndash;45</span><p><code>NotFoundError</code> and <code>RateLimitError</code> are ready-made shortcuts for "404, this doesn't exist" and "429, you've hit GitHub's limit," each with a sensible default message.</p></div>
+        <div class="note"><span class="range">L48&ndash;56</span><p>Builds the headers sent with every GitHub request: what format to accept, which API version, and a required <code>User-Agent</code>. If a personal token was supplied, it's attached as an <code>Authorization</code> header.</p></div>
+        <div class="note"><span class="range">L59&ndash;75</span><p>Every GitHub call goes through this one function. It sends the request; a pure network failure becomes a <code>GithubServiceError</code>. Then it checks the response: 404 &rarr; not found, a rate-limited 403 &rarr; <code>RateLimitError</code>, 401 &rarr; bad token, anything else 400+ &rarr; a generic error carrying GitHub's own message. Otherwise it just returns the parsed JSON.</p></div>
+        <div class="note"><span class="range">L78&ndash;86</span><p>GitHub returns file contents as base64 text. This decodes it back into normal readable text, returning an empty string instead of crashing if decoding fails.</p></div>
+        <div class="note"><span class="range">L89&ndash;94</span><p>GitHub reports language usage as raw byte counts. This turns those counts into rounded percentages, sorted from most- to least-used.</p></div>
+        <div class="note"><span class="range">L97&ndash;116</span><p>Looks at the repo's root file listing for any name that matches <code>MANIFEST_FILES</code>. For each match it fetches and decodes the file &mdash; all at once via <code>asyncio.gather</code> rather than one at a time &mdash; and returns a dictionary of filename &rarr; content, skipping any that failed.</p></div>
+        <div class="note"><span class="range">L119&ndash;130</span><p>Checks whether the repo has a <code>.github</code> folder, and if so, whether it contains a non-empty <code>workflows</code> folder &mdash; the signal that the project uses continuous integration (CI).</p></div>
+        <div class="note"><span class="range">L133&ndash;141</span><p>The main entry point everything else calls. Opens one shared async HTTP client for the whole request, with <code>follow_redirects=True</code> so a renamed repository (GitHub answers those with a redirect) is still followed correctly. Fetches the repo info and user info at the same time.</p></div>
+        <div class="note"><span class="range">L143&ndash;159</span><p>Tries the language breakdown, root file listing, and README next &mdash; each wrapped so a "not found" (e.g. no README) doesn't stop the whole request, it just leaves that field empty.</p></div>
+        <div class="note"><span class="range">L161&ndash;169</span><p>Fetches the manifest files and the CI signal at the same time, and separately checks whether a <code>Dockerfile</code> exists.</p></div>
+        <div class="note"><span class="range">L171&ndash;179</span><p>Packages everything collected into one dictionary, which gets handed off to the AI service next.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="llm-service">
+      <div class="file-head"><span class="path">backend/app/services/llm_service.py</span><span class="badge b-be">Backend</span></div>
+      <p class="purpose">Turns the GitHub data into a briefing for OpenAI, and forces the AI's answer into a strict, predictable shape.</p>
+<pre class="code">  1 │ import json
+  2 │ from typing import Any
+  3 │
+  4 │ from openai import (
+  5 │     APIError,
+  6 │     AsyncOpenAI,
+  7 │     AuthenticationError,
+  8 │     RateLimitError as OpenAIRateLimitError,
+  9 │ )
+ 10 │
+ 11 │ from app.config import settings
+ 12 │ from app.models.schemas import AnalysisResult
+ 13 │
+ 14 │ SYSTEM_PROMPT = (
+ 15 │     "You are an expert software engineering analyst. Given metadata about a GitHub "
+ 16 │     "repository (README excerpt, dependency/manifest file contents, language "
+ 17 │     "breakdown, topics, and build/CI signals), infer the developer skills "
+ 18 │     "demonstrated, the technology stack used, and write a concise 4-5 line summary "
+ 19 │     "of the skills a developer would gain or demonstrate by working on this "
+ 20 │     "repository. Be specific and ground every claim in the provided evidence &mdash; do "
+ 21 │     "not invent frameworks, tools, or databases that aren't indicated by the data. "
+ 22 │     "If evidence for a skill is thin, omit it rather than guessing."
+ 23 │ )
+ 24 │
+ 25 │ ANALYSIS_JSON_SCHEMA: dict[str, Any] = {
+ 26 │     "type": "object",
+ 27 │     "properties": {
+ 28 │         "skill_card": {
+ 29 │             "type": "array",
+ 30 │             "items": {
+ 31 │                 "type": "object",
+ 32 │                 "properties": {
+ 33 │                     "skill": {"type": "string"},
+ 34 │                     "level": {
+ 35 │                         "type": "string",
+ 36 │                         "enum": ["Beginner", "Intermediate", "Advanced"],
+ 37 │                     },
+ 38 │                     "evidence": {"type": "string"},
+ 39 │                 },
+ 40 │                 "required": ["skill", "level", "evidence"],
+ 41 │                 "additionalProperties": False,
+ 42 │             },
+ 43 │         },
+ 44 │         "tech_stack": {
+ 45 │             "type": "object",
+ 46 │             "properties": {
+ 47 │                 "languages": {"type": "array", "items": {"type": "string"}},
+ 48 │                 "frameworks": {"type": "array", "items": {"type": "string"}},
+ 49 │                 "tools": {"type": "array", "items": {"type": "string"}},
+ 50 │                 "databases": {"type": "array", "items": {"type": "string"}},
+ 51 │             },
+ 52 │             "required": ["languages", "frameworks", "tools", "databases"],
+ 53 │             "additionalProperties": False,
+ 54 │         },
+ 55 │         "summary": {"type": "string"},
+ 56 │     },
+ 57 │     "required": ["skill_card", "tech_stack", "summary"],
+ 58 │     "additionalProperties": False,
+ 59 │ }
+ 60 │
+ 61 │
+ 62 │ class LlmServiceError(Exception):
+ 63 │     def __init__(self, status_code: int, message: str):
+ 64 │         self.status_code = status_code
+ 65 │         self.message = message
+ 66 │         super().__init__(message)
+ 67 │
+ 68 │
+ 69 │ def _build_context(data: dict[str, Any]) -&gt; str:
+ 70 │     repo_info = data["repo_info"]
+ 71 │     languages_pct = data["languages_pct"]
+ 72 │     manifest_files = data["manifest_files"]
+ 73 │
+ 74 │     lines = [
+ 75 │         f"Repository: {repo_info.get('full_name')}",
+ 76 │         f"Description: {repo_info.get('description') or 'N/A'}",
+ 77 │         f"Primary language: {repo_info.get('language') or 'N/A'}",
+ 78 │         f"Topics: {', '.join(repo_info.get('topics') or []) or 'N/A'}",
+ 79 │         f"Stars: {repo_info.get('stargazers_count', 0)}, Forks: {repo_info.get('forks_count', 0)}",
+ 80 │         f"Language breakdown (% of code): {json.dumps(languages_pct)}",
+ 81 │         f"Has Dockerfile: {data['has_dockerfile']}",
+ 82 │         f"Has CI workflows (.github/workflows): {data['has_ci_workflows']}",
+ 83 │     ]
+ 84 │
+ 85 │     if manifest_files:
+ 86 │         lines.append("\nManifest / dependency files found:")
+ 87 │         for name, content in manifest_files.items():
+ 88 │             lines.append(f"\n--- {name} ---\n{content}")
+ 89 │     else:
+ 90 │         lines.append("\nNo dependency manifest files found at repo root.")
+ 91 │
+ 92 │     if data["readme_text"]:
+ 93 │         lines.append(f"\n--- README excerpt ---\n{data['readme_text']}")
+ 94 │     else:
+ 95 │         lines.append("\nNo README available.")
+ 96 │
+ 97 │     return "\n".join(lines)
+ 98 │
+ 99 │
+100 │ async def analyze_repository(data: dict[str, Any]) -&gt; AnalysisResult:
+101 │     if not settings.openai_api_key:
+102 │         raise LlmServiceError(500, "OPENAI_API_KEY is not configured on the server.")
+103 │
+104 │     client = AsyncOpenAI(api_key=settings.openai_api_key)
+105 │     context = _build_context(data)
+106 │
+107 │     try:
+108 │         response = await client.chat.completions.create(
+109 │             model=settings.openai_model,
+110 │             messages=[
+111 │                 {"role": "system", "content": SYSTEM_PROMPT},
+112 │                 {"role": "user", "content": context},
+113 │             ],
+114 │             response_format={
+115 │                 "type": "json_schema",
+116 │                 "json_schema": {
+117 │                     "name": "repo_analysis",
+118 │                     "schema": ANALYSIS_JSON_SCHEMA,
+119 │                     "strict": True,
+120 │                 },
+121 │             },
+122 │             temperature=0.3,
+123 │         )
+124 │     except AuthenticationError as exc:
+125 │         raise LlmServiceError(500, "Invalid OpenAI API key configured on the server.") from exc
+126 │     except OpenAIRateLimitError as exc:
+127 │         raise LlmServiceError(429, "OpenAI rate limit or quota exceeded. Try again later.") from exc
+128 │     except APIError as exc:
+129 │         raise LlmServiceError(502, f"OpenAI API error: {exc}") from exc
+130 │
+131 │     content = response.choices[0].message.content
+132 │     try:
+133 │         parsed = json.loads(content)
+134 │     except (json.JSONDecodeError, TypeError) as exc:
+135 │         raise LlmServiceError(502, "Failed to parse the analysis response from OpenAI.") from exc
+136 │
+137 │     return AnalysisResult(**parsed)</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L1&ndash;12</span><p>Imports <code>json</code> (to build and parse JSON text), OpenAI's async client plus its specific error types, this project's shared <code>settings</code>, and the <code>AnalysisResult</code> schema the final answer must match.</p></div>
+        <div class="note"><span class="range">L14&ndash;23</span><p><code>SYSTEM_PROMPT</code> is the instruction given to the AI before every request. In plain terms: "act like a senior engineer reviewing this repo, and only claim skills or technologies the data actually supports &mdash; don't make things up."</p></div>
+        <div class="note"><span class="range">L25&ndash;59</span><p>A strict JSON Schema describing exactly what shape the AI's answer must take: a <code>skill_card</code> array (each item has a skill, a level limited to three exact values, and evidence text), a <code>tech_stack</code> object with four string-list fields, and a <code>summary</code> string. <code>"additionalProperties": False</code> means the AI cannot sneak in extra fields we didn't ask for.</p></div>
+        <div class="note"><span class="range">L62&ndash;66</span><p><code>LlmServiceError</code> follows the same pattern as the GitHub error class: it carries a status code and a message.</p></div>
+        <div class="note"><span class="range">L69&ndash;97</span><p><code>_build_context</code> turns the raw GitHub data into a readable briefing for the AI: repository name and description, primary language, topics, star/fork counts, the language percentages, whether there's a Dockerfile or CI, the contents of any manifest files found, and a README excerpt.</p></div>
+        <div class="note"><span class="range">L100&ndash;102</span><p>The main function. If no OpenAI key is configured at all, it fails immediately with a clear message instead of making a network call that's guaranteed to fail.</p></div>
+        <div class="note"><span class="range">L104&ndash;105</span><p>Creates the OpenAI client and builds the context text using the function above.</p></div>
+        <div class="note"><span class="range">L107&ndash;123</span><p>Sends one request to OpenAI: the system prompt, the context as the "user" message, and the strict JSON schema from above (this is what forces the reply into the right shape). <code>temperature=0.3</code> keeps answers fairly consistent rather than creative.</p></div>
+        <div class="note"><span class="range">L124&ndash;129</span><p>Three specific failures are caught and turned into friendly errors: a bad API key, hitting OpenAI's rate limit, or any other API-level problem.</p></div>
+        <div class="note"><span class="range">L131&ndash;135</span><p>The AI's answer arrives as a JSON string inside the response. This parses that string into a Python dictionary, failing clearly if it's somehow not valid JSON.</p></div>
+        <div class="note"><span class="range">L137</span><p>Converts that dictionary into the <code>AnalysisResult</code> schema &mdash; which also double-checks it matches the expected shape &mdash; and returns it.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="analyze-router">
+      <div class="file-head"><span class="path">backend/app/routers/analyze.py</span><span class="badge b-be">Backend</span></div>
+      <p class="purpose">The actual /api/analyze endpoint. It orchestrates the other files in order and turns any failure into the right HTTP error.</p>
+<pre class="code">  1 │ from fastapi import APIRouter, HTTPException
+  2 │
+  3 │ from app.models.schemas import AnalyzeRequest, AnalyzeResponse, GithubUserInfo, RepoInfo
+  4 │ from app.services.github_service import GithubServiceError, fetch_repo_data
+  5 │ from app.services.llm_service import LlmServiceError, analyze_repository
+  6 │ from app.utils.url_parser import parse_github_repo_url
+  7 │
+  8 │ router = APIRouter()
+  9 │
+ 10 │
+ 11 │ @router.post("/analyze", response_model=AnalyzeResponse)
+ 12 │ async def analyze(payload: AnalyzeRequest) -&gt; AnalyzeResponse:
+ 13 │     try:
+ 14 │         owner, repo = parse_github_repo_url(payload.repo_url)
+ 15 │     except ValueError as exc:
+ 16 │         raise HTTPException(status_code=400, detail=str(exc)) from exc
+ 17 │
+ 18 │     try:
+ 19 │         data = await fetch_repo_data(owner, repo, payload.github_token)
+ 20 │     except GithubServiceError as exc:
+ 21 │         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+ 22 │
+ 23 │     try:
+ 24 │         analysis = await analyze_repository(data)
+ 25 │     except LlmServiceError as exc:
+ 26 │         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+ 27 │
+ 28 │     return AnalyzeResponse(
+ 29 │         user=GithubUserInfo.model_validate(data["user_info"]),
+ 30 │         repo=RepoInfo.model_validate(data["repo_info"]),
+ 31 │         languages=data["languages_pct"],
+ 32 │         analysis=analysis,
+ 33 │     )</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L1&ndash;6</span><p>Imports FastAPI's router and error tools, all the schemas, both service modules, and the URL parser &mdash; everything this endpoint needs to do its job.</p></div>
+        <div class="note"><span class="range">L8</span><p>Creates a router &mdash; a small, self-contained FastAPI app that gets attached to the main app later.</p></div>
+        <div class="note"><span class="range">L11&ndash;12</span><p>Registers this function to handle <code>POST</code> requests to <code>/analyze</code>, and declares that a successful response will match <code>AnalyzeResponse</code>.</p></div>
+        <div class="note"><span class="range">L13&ndash;16</span><p><b>Step 1:</b> parse the URL. If it's invalid, immediately return an HTTP 400 with the reason.</p></div>
+        <div class="note"><span class="range">L18&ndash;21</span><p><b>Step 2:</b> fetch all the GitHub data. Any failure there is translated into the matching HTTP status (404, 429, etc.) with its message.</p></div>
+        <div class="note"><span class="range">L23&ndash;26</span><p><b>Step 3:</b> send the data to OpenAI for analysis, using the same error-translation pattern.</p></div>
+        <div class="note"><span class="range">L28&ndash;33</span><p><b>Step 4:</b> assemble the final response &mdash; validate the raw GitHub dictionaries into their schemas, attach the language percentages, and attach the AI's analysis. This is exactly what gets sent to the frontend as JSON.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="main-py">
+      <div class="file-head"><span class="path">backend/app/main.py</span><span class="badge b-be">Backend</span></div>
+      <p class="purpose">Creates the FastAPI app, allows the frontend to call it, and wires in the analyze route.</p>
+<pre class="code">  1 │ from fastapi import FastAPI
+  2 │ from fastapi.middleware.cors import CORSMiddleware
+  3 │
+  4 │ from app.config import settings
+  5 │ from app.routers import analyze
+  6 │
+  7 │ app = FastAPI(title="GitHub Profile Analyzer API")
+  8 │
+  9 │ app.add_middleware(
+ 10 │     CORSMiddleware,
+ 11 │     allow_origins=settings.cors_origins_list,
+ 12 │     allow_credentials=True,
+ 13 │     allow_methods=["*"],
+ 14 │     allow_headers=["*"],
+ 15 │ )
+ 16 │
+ 17 │ app.include_router(analyze.router, prefix="/api")
+ 18 │
+ 19 │
+ 20 │ @app.get("/health")
+ 21 │ async def health() -&gt; dict[str, str]:
+ 22 │     return {"status": "ok"}</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L1&ndash;5</span><p>Imports FastAPI itself, its CORS middleware, the shared <code>settings</code>, and the analyze router built in the previous file.</p></div>
+        <div class="note"><span class="range">L7</span><p>Creates the FastAPI application object &mdash; the thing Uvicorn actually runs.</p></div>
+        <div class="note"><span class="range">L9&ndash;15</span><p>Adds CORS (Cross-Origin Resource Sharing) middleware. This is what allows a browser page running on <code>localhost:3000</code> to call an API on <code>localhost:8000</code> at all &mdash; browsers block cross-origin requests by default unless the server explicitly allows them.</p></div>
+        <div class="note"><span class="range">L17</span><p>Mounts the analyze router under the <code>/api</code> prefix, so its <code>/analyze</code> route becomes <code>/api/analyze</code>.</p></div>
+        <div class="note"><span class="range">L20&ndash;22</span><p>A tiny extra endpoint, <code>/health</code>, used to quickly check the server is alive and responding.</p></div>
+      </div>
+    </section>
+
+    <!-- ================= FRONTEND ================= -->
+
+    <section class="file" id="types-ts">
+      <div class="file-head"><span class="path">frontend/lib/types.ts</span><span class="badge b-fe">Frontend</span></div>
+      <p class="purpose">The TypeScript mirror of the backend's Pydantic schemas, so both sides of the app agree on what the data looks like.</p>
+<pre class="code">  1 │ export interface GithubUserInfo {
+  2 │   login: string;
+  3 │   name: string | null;
+  4 │   avatar_url: string | null;
+  5 │   bio: string | null;
+  6 │   company: string | null;
+  7 │   location: string | null;
+  8 │   blog: string | null;
+  9 │   public_repos: number;
+ 10 │   followers: number;
+ 11 │   following: number;
+ 12 │   created_at: string | null;
+ 13 │   html_url: string | null;
+ 14 │ }
+ 15 │
+ 16 │ export interface RepoInfo {
+ 17 │   name: string;
+ 18 │   full_name: string | null;
+ 19 │   description: string | null;
+ 20 │   html_url: string | null;
+ 21 │   stargazers_count: number;
+ 22 │   forks_count: number;
+ 23 │   watchers_count: number;
+ 24 │   open_issues_count: number;
+ 25 │   language: string | null;
+ 26 │   topics: string[];
+ 27 │   created_at: string | null;
+ 28 │   updated_at: string | null;
+ 29 │   default_branch: string | null;
+ 30 │ }
+ 31 │
+ 32 │ export interface SkillItem {
+ 33 │   skill: string;
+ 34 │   level: "Beginner" | "Intermediate" | "Advanced";
+ 35 │   evidence: string;
+ 36 │ }
+ 37 │
+ 38 │ export interface TechStack {
+ 39 │   languages: string[];
+ 40 │   frameworks: string[];
+ 41 │   tools: string[];
+ 42 │   databases: string[];
+ 43 │ }
+ 44 │
+ 45 │ export interface AnalysisResult {
+ 46 │   skill_card: SkillItem[];
+ 47 │   tech_stack: TechStack;
+ 48 │   summary: string;
+ 49 │ }
+ 50 │
+ 51 │ export interface AnalyzeResponse {
+ 52 │   user: GithubUserInfo;
+ 53 │   repo: RepoInfo;
+ 54 │   languages: Record&lt;string, number&gt;;
+ 55 │   analysis: AnalysisResult;
+ 56 │ }
+ 57 │
+ 58 │ export interface AnalyzeRequestBody {
+ 59 │   repo_url: string;
+ 60 │   github_token?: string;
+ 61 │ }</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L1&ndash;14</span><p><code>GithubUserInfo</code>: the shape of a GitHub user, field-for-field matching the backend's schema, so a response from the API can be used directly without any translation step.</p></div>
+        <div class="note"><span class="range">L16&ndash;30</span><p><code>RepoInfo</code>: the same idea for repository data.</p></div>
+        <div class="note"><span class="range">L32&ndash;36</span><p><code>SkillItem</code>: one skill entry; <code>level</code> is restricted to exactly three string values, matching the backend's allowed levels.</p></div>
+        <div class="note"><span class="range">L38&ndash;43</span><p><code>TechStack</code>: the four technology buckets.</p></div>
+        <div class="note"><span class="range">L45&ndash;49</span><p><code>AnalysisResult</code>: the AI's output, bundled together.</p></div>
+        <div class="note"><span class="range">L51&ndash;56</span><p><code>AnalyzeResponse</code>: the complete shape of a successful API response &mdash; this is the type used everywhere once data comes back from the backend.</p></div>
+        <div class="note"><span class="range">L58&ndash;61</span><p><code>AnalyzeRequestBody</code>: what the frontend sends when calling the backend &mdash; a URL and an optional token.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="api-ts">
+      <div class="file-head"><span class="path">frontend/lib/api.ts</span><span class="badge b-fe">Frontend</span></div>
+      <p class="purpose">The one place in the frontend that actually talks to the backend, and turns any failure into a readable error message.</p>
+<pre class="code">  1 │ import type { AnalyzeRequestBody, AnalyzeResponse } from "./types";
+  2 │
+  3 │ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+  4 │
+  5 │ export class ApiError extends Error {
+  6 │   status: number;
+  7 │
+  8 │   constructor(status: number, message: string) {
+  9 │     super(message);
+ 10 │     this.status = status;
+ 11 │   }
+ 12 │ }
+ 13 │
+ 14 │ export async function analyzeRepository(body: AnalyzeRequestBody): Promise&lt;AnalyzeResponse&gt; {
+ 15 │   let response: Response;
+ 16 │   try {
+ 17 │     response = await fetch(`${API_URL}/api/analyze`, {
+ 18 │       method: "POST",
+ 19 │       headers: { "Content-Type": "application/json" },
+ 20 │       body: JSON.stringify(body),
+ 21 │     });
+ 22 │   } catch {
+ 23 │     throw new ApiError(0, "Could not reach the analysis server. Is the backend running?");
+ 24 │   }
+ 25 │
+ 26 │   if (!response.ok) {
+ 27 │     let message = `Request failed with status ${response.status}.`;
+ 28 │     try {
+ 29 │       const data = await response.json();
+ 30 │       if (data?.detail) message = data.detail;
+ 31 │     } catch {
+ 32 │       // ignore JSON parse failure, use default message
+ 33 │     }
+ 34 │     throw new ApiError(response.status, message);
+ 35 │   }
+ 36 │
+ 37 │   return response.json();
+ 38 │ }</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L1</span><p>Imports the two types this file needs from <code>types.ts</code>.</p></div>
+        <div class="note"><span class="range">L3</span><p>Reads the backend's address from an environment variable, falling back to <code>localhost:8000</code> if it isn't set. This is how the frontend knows where to send requests.</p></div>
+        <div class="note"><span class="range">L5&ndash;12</span><p><code>ApiError</code> is a custom error type that also carries the HTTP status code, so calling code can tell "not found" apart from "server error" if it ever needs to.</p></div>
+        <div class="note"><span class="range">L14</span><p>The main exported function, called whenever the user clicks "Analyze repository."</p></div>
+        <div class="note"><span class="range">L15&ndash;24</span><p>Sends the POST request. If <code>fetch</code> itself throws &mdash; meaning the backend isn't reachable at all, not even with an error response &mdash; that's caught and turned into a friendly "Could not reach the analysis server" message.</p></div>
+        <div class="note"><span class="range">L26&ndash;35</span><p>If the backend did respond but with an error status, it tries to read the error's <code>detail</code> field out of the JSON body &mdash; the same field FastAPI's <code>HTTPException</code> produces &mdash; and throws an <code>ApiError</code> with it. If the body isn't valid JSON, it falls back to a generic message.</p></div>
+        <div class="note"><span class="range">L37</span><p>On success, returns the parsed JSON body &mdash; this becomes the <code>AnalyzeResponse</code> the rest of the app works with.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="repo-form">
+      <div class="file-head"><span class="path">frontend/components/RepoForm.tsx</span><span class="badge b-fe">Frontend</span></div>
+      <p class="purpose">The input form: repo URL, an optional GitHub token, and the submit button.</p>
+<pre class="code">  1 │ "use client";
+  2 │
+  3 │ import { useState } from "react";
+  4 │
+  5 │ interface RepoFormProps {
+  6 │   onSubmit: (repoUrl: string, githubToken: string) =&gt; void;
+  7 │   loading: boolean;
+  8 │ }
+  9 │
+ 10 │ export default function RepoForm({ onSubmit, loading }: RepoFormProps) {
+ 11 │   const [repoUrl, setRepoUrl] = useState("");
+ 12 │   const [githubToken, setGithubToken] = useState("");
+ 13 │   const [showToken, setShowToken] = useState(false);
+ 14 │
+ 15 │   function handleSubmit(e: React.FormEvent) {
+ 16 │     e.preventDefault();
+ 17 │     if (!repoUrl.trim()) return;
+ 18 │     onSubmit(repoUrl.trim(), githubToken.trim());
+ 19 │   }
+ 20 │
+ 21 │   return (
+ 22 │     &lt;form
+ 23 │       onSubmit={handleSubmit}
+ 24 │       className="w-full max-w-2xl mx-auto flex flex-col gap-3 rounded-xl border ..."
+ 25 │     &gt;
+ 26 │       &lt;label htmlFor="repo-url" className="text-sm font-medium"&gt;
+ 27 │         GitHub repository URL
+ 28 │       &lt;/label&gt;
+ 29 │       &lt;input
+ 30 │         id="repo-url"
+ 31 │         type="text"
+ 32 │         placeholder="https://github.com/owner/repo"
+ 33 │         value={repoUrl}
+ 34 │         onChange={(e) =&gt; setRepoUrl(e.target.value)}
+ 35 │         className="rounded-lg border border-black/15 ... focus:ring-2 focus:ring-blue-500"
+ 36 │         required
+ 37 │       /&gt;
+ 38 │
+ 39 │       &lt;button
+ 40 │         type="button"
+ 41 │         onClick={() =&gt; setShowToken((v) =&gt; !v)}
+ 42 │         className="self-start text-xs text-blue-600 dark:text-blue-400 hover:underline"
+ 43 │       &gt;
+ 44 │         {showToken ? "Hide" : "Add"} GitHub token (optional, raises rate limits)
+ 45 │       &lt;/button&gt;
+ 46 │
+ 47 │       {showToken &amp;&amp; (
+ 48 │         &lt;input
+ 49 │           id="github-token"
+ 50 │           type="password"
+ 51 │           placeholder="ghp_..."
+ 52 │           value={githubToken}
+ 53 │           onChange={(e) =&gt; setGithubToken(e.target.value)}
+ 54 │           className="rounded-lg border border-black/15 ... focus:ring-2 focus:ring-blue-500"
+ 55 │         /&gt;
+ 56 │       )}
+ 57 │
+ 58 │       &lt;button
+ 59 │         type="submit"
+ 60 │         disabled={loading || !repoUrl.trim()}
+ 61 │         className="mt-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white ..."
+ 62 │       &gt;
+ 63 │         {loading ? "Analyzing..." : "Analyze repository"}
+ 64 │       &lt;/button&gt;
+ 65 │     &lt;/form&gt;
+ 66 │   );
+ 67 │ }</pre>
+      <p class="purpose" style="margin-top:-6px;">(Some long Tailwind class strings above are shortened with "..." for readability &mdash; the real file has the full class list.)</p>
+      <div class="notes">
+        <div class="note"><span class="range">L1</span><p>Marks this as a <b>Client Component</b>. It's required because this file uses interactive state and event handlers, which only work in the browser, not during Next.js's server-side rendering.</p></div>
+        <div class="note"><span class="range">L5&ndash;8</span><p>Declares what this component expects from its parent: a function to call on submit, and whether a request is currently loading.</p></div>
+        <div class="note"><span class="range">L10&ndash;13</span><p>Three pieces of local state: the repo URL text, the optional token text, and whether the token field is currently visible.</p></div>
+        <div class="note"><span class="range">L15&ndash;19</span><p><code>handleSubmit</code> runs when the form is submitted. It stops the browser's default full-page reload, does nothing if the URL is empty, and otherwise calls the parent's <code>onSubmit</code> with trimmed values.</p></div>
+        <div class="note"><span class="range">L21&ndash;37</span><p>The form itself and the repo-URL text input, styled to look right in both light and dark mode.</p></div>
+        <div class="note"><span class="range">L39&ndash;45</span><p>A small toggle button that shows or hides the GitHub token field, since most users won't need it.</p></div>
+        <div class="note"><span class="range">L47&ndash;56</span><p>The token input, only rendered when toggled on. <code>type="password"</code> masks it on screen.</p></div>
+        <div class="note"><span class="range">L58&ndash;64</span><p>The submit button &mdash; disabled while loading or when the URL is empty, with its label switching to "Analyzing..." while a request is in flight.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="loading-state">
+      <div class="file-head"><span class="path">frontend/components/LoadingState.tsx</span><span class="badge b-fe">Frontend</span></div>
+      <p class="purpose">The spinner shown while the backend is working.</p>
+<pre class="code">  1 │ export default function LoadingState() {
+  2 │   return (
+  3 │     &lt;div className="w-full max-w-2xl mx-auto flex flex-col items-center gap-3 py-10 ..."&gt;
+  4 │       &lt;div className="h-8 w-8 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" /&gt;
+  5 │       &lt;p&gt;Fetching repository data and generating skill analysis...&lt;/p&gt;
+  6 │     &lt;/div&gt;
+  7 │   );
+  8 │ }</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L1&ndash;8</span><p>No props at all &mdash; just a spinning circle (a plain <code>div</code> animated with Tailwind's <code>animate-spin</code> utility) plus a short status message, shown while a request is in progress.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="error-alert">
+      <div class="file-head"><span class="path">frontend/components/ErrorAlert.tsx</span><span class="badge b-fe">Frontend</span></div>
+      <p class="purpose">A red message box shown when something goes wrong.</p>
+<pre class="code">  1 │ interface ErrorAlertProps {
+  2 │   message: string;
+  3 │ }
+  4 │
+  5 │ export default function ErrorAlert({ message }: ErrorAlertProps) {
+  6 │   return (
+  7 │     &lt;div className="w-full max-w-2xl mx-auto rounded-lg border border-red-300 bg-red-50 ..."&gt;
+  8 │       {message}
+  9 │     &lt;/div&gt;
+ 10 │   );
+ 11 │ }</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L1&ndash;3</span><p>Declares this component takes one prop: the message to display.</p></div>
+        <div class="note"><span class="range">L5&ndash;11</span><p>Renders that message inside a red-tinted box, styled for both light and dark mode.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="user-info-card">
+      <div class="file-head"><span class="path">frontend/components/UserInfoCard.tsx</span><span class="badge b-fe">Frontend</span></div>
+      <p class="purpose">The dashboard card showing the repository owner's GitHub profile and a summary of the analyzed repo.</p>
+<pre class="code">  1 │ import type { GithubUserInfo, RepoInfo } from "@/lib/types";
+  2 │
+  3 │ interface UserInfoCardProps {
+  4 │   user: GithubUserInfo;
+  5 │   repo: RepoInfo;
+  6 │ }
+  7 │
+  8 │ function StatItem({ label, value }: { label: string; value: number | string }) {
+  9 │   return (
+ 10 │     &lt;div className="flex flex-col items-center"&gt;
+ 11 │       &lt;span className="text-base font-semibold"&gt;{value}&lt;/span&gt;
+ 12 │       &lt;span className="text-xs text-black/50 dark:text-white/50"&gt;{label}&lt;/span&gt;
+ 13 │     &lt;/div&gt;
+ 14 │   );
+ 15 │ }
+ 16 │
+ 17 │ export default function UserInfoCard({ user, repo }: UserInfoCardProps) {
+ 18 │   return (
+ 19 │     &lt;div className="rounded-xl border border-black/10 ... p-5 shadow-sm"&gt;
+ 20 │       &lt;div className="flex items-start gap-4"&gt;
+ 21 │         {user.avatar_url &amp;&amp; (
+ 22 │           // eslint-disable-next-line @next/next/no-img-element
+ 23 │           &lt;img
+ 24 │             src={user.avatar_url}
+ 25 │             alt={`${user.login} avatar`}
+ 26 │             className="h-16 w-16 rounded-full border border-black/10 dark:border-white/15"
+ 27 │           /&gt;
+ 28 │         )}
+ 29 │         &lt;div className="flex-1 min-w-0"&gt;
+ 30 │           &lt;h2 className="text-lg font-semibold truncate"&gt;{user.name || user.login}&lt;/h2&gt;
+ 31 │           &lt;a
+ 32 │             href={user.html_url ?? undefined}
+ 33 │             target="_blank"
+ 34 │             rel="noreferrer"
+ 35 │             className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+ 36 │           &gt;
+ 37 │             @{user.login}
+ 38 │           &lt;/a&gt;
+ 39 │           {user.bio &amp;&amp; &lt;p className="mt-1 text-sm text-black/70 dark:text-white/70"&gt;{user.bio}&lt;/p&gt;}
+ 40 │           &lt;div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-black/50 ..."&gt;
+ 41 │             {user.company &amp;&amp; &lt;span&gt;{user.company}&lt;/span&gt;}
+ 42 │             {user.location &amp;&amp; &lt;span&gt;{user.location}&lt;/span&gt;}
+ 43 │           &lt;/div&gt;
+ 44 │         &lt;/div&gt;
+ 45 │       &lt;/div&gt;
+ 46 │
+ 47 │       &lt;div className="mt-4 grid grid-cols-3 gap-2 border-t border-black/10 ... pt-4"&gt;
+ 48 │         &lt;StatItem label="Repos" value={user.public_repos} /&gt;
+ 49 │         &lt;StatItem label="Followers" value={user.followers} /&gt;
+ 50 │         &lt;StatItem label="Following" value={user.following} /&gt;
+ 51 │       &lt;/div&gt;
+ 52 │
+ 53 │       &lt;div className="mt-4 rounded-lg bg-black/5 dark:bg-white/5 p-3"&gt;
+ 54 │         &lt;div className="flex items-center justify-between gap-2"&gt;
+ 55 │           &lt;a
+ 56 │             href={repo.html_url ?? undefined}
+ 57 │             target="_blank"
+ 58 │             rel="noreferrer"
+ 59 │             className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline truncate"
+ 60 │           &gt;
+ 61 │             {repo.full_name ?? repo.name}
+ 62 │           &lt;/a&gt;
+ 63 │           &lt;span className="shrink-0 text-xs text-black/50 dark:text-white/50"&gt;
+ 64 │             ★ {repo.stargazers_count} · ⑂ {repo.forks_count}
+ 65 │           &lt;/span&gt;
+ 66 │         &lt;/div&gt;
+ 67 │         {repo.description &amp;&amp; (
+ 68 │           &lt;p className="mt-1 text-xs text-black/60 dark:text-white/60"&gt;{repo.description}&lt;/p&gt;
+ 69 │         )}
+ 70 │         {repo.topics.length &gt; 0 &amp;&amp; (
+ 71 │           &lt;div className="mt-2 flex flex-wrap gap-1.5"&gt;
+ 72 │             {repo.topics.map((topic) =&gt; (
+ 73 │               &lt;span
+ 74 │                 key={topic}
+ 75 │                 className="rounded-full bg-blue-600/10 px-2 py-0.5 text-[11px] ..."
+ 76 │               &gt;
+ 77 │                 {topic}
+ 78 │               &lt;/span&gt;
+ 79 │             ))}
+ 80 │           &lt;/div&gt;
+ 81 │         )}
+ 82 │       &lt;/div&gt;
+ 83 │     &lt;/div&gt;
+ 84 │   );
+ 85 │ }</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L1&ndash;6</span><p>Imports the two types this card needs and declares its props: the GitHub user and the analyzed repo.</p></div>
+        <div class="note"><span class="range">L8&ndash;15</span><p><code>StatItem</code> is a tiny reusable helper, used three times below &mdash; just a number stacked above a label, like "23,203" over "Followers".</p></div>
+        <div class="note"><span class="range">L20&ndash;28</span><p>If the user has an avatar image, shows it as a circle.</p></div>
+        <div class="note"><span class="range">L29&ndash;44</span><p>The user's display name (falling back to their username if they haven't set one), a link to their GitHub profile, their bio if they wrote one, and their company/location if known.</p></div>
+        <div class="note"><span class="range">L47&ndash;51</span><p>Three stats side by side: public repo count, followers, and following, reusing the <code>StatItem</code> helper.</p></div>
+        <div class="note"><span class="range">L53&ndash;66</span><p>A shaded sub-box for the specific repository being analyzed: its full name (linked to GitHub) plus star and fork counts.</p></div>
+        <div class="note"><span class="range">L67&ndash;69</span><p>The repo's description, shown only if it has one.</p></div>
+        <div class="note"><span class="range">L70&ndash;81</span><p>The repo's topics/tags, if any, rendered as small rounded pills.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="skill-card">
+      <div class="file-head"><span class="path">frontend/components/SkillCard.tsx</span><span class="badge b-fe">Frontend</span></div>
+      <p class="purpose">Lists the AI-inferred skills with a color-coded proficiency level.</p>
+<pre class="code">  1 │ import type { SkillItem } from "@/lib/types";
+  2 │
+  3 │ interface SkillCardProps {
+  4 │   skills: SkillItem[];
+  5 │ }
+  6 │
+  7 │ const LEVEL_STYLES: Record&lt;SkillItem["level"], string&gt; = {
+  8 │   Beginner: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  9 │   Intermediate: "bg-blue-500/10 text-blue-700 dark:text-blue-300",
+ 10 │   Advanced: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+ 11 │ };
+ 12 │
+ 13 │ export default function SkillCard({ skills }: SkillCardProps) {
+ 14 │   return (
+ 15 │     &lt;div className="rounded-xl border border-black/10 ... p-5 shadow-sm"&gt;
+ 16 │       &lt;h3 className="text-sm font-semibold uppercase tracking-wide ..."&gt;
+ 17 │         Skill card
+ 18 │       &lt;/h3&gt;
+ 19 │       {skills.length === 0 ? (
+ 20 │         &lt;p className="mt-3 text-sm text-black/50 dark:text-white/50"&gt;No skills could be inferred.&lt;/p&gt;
+ 21 │       ) : (
+ 22 │         &lt;ul className="mt-3 flex flex-col gap-3"&gt;
+ 23 │           {skills.map((item) =&gt; (
+ 24 │             &lt;li key={item.skill} className="flex flex-col gap-0.5"&gt;
+ 25 │               &lt;div className="flex items-center gap-2"&gt;
+ 26 │                 &lt;span className="text-sm font-medium"&gt;{item.skill}&lt;/span&gt;
+ 27 │                 &lt;span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${LEVEL_STYLES[item.level]}`}&gt;
+ 28 │                   {item.level}
+ 29 │                 &lt;/span&gt;
+ 30 │               &lt;/div&gt;
+ 31 │               &lt;p className="text-xs text-black/55 dark:text-white/55"&gt;{item.evidence}&lt;/p&gt;
+ 32 │             &lt;/li&gt;
+ 33 │           ))}
+ 34 │         &lt;/ul&gt;
+ 35 │       )}
+ 36 │     &lt;/div&gt;
+ 37 │   );
+ 38 │ }</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L7&ndash;11</span><p><code>LEVEL_STYLES</code> is a lookup table mapping each skill level to a color &mdash; amber for Beginner, blue for Intermediate, green for Advanced &mdash; so proficiency is readable at a glance.</p></div>
+        <div class="note"><span class="range">L19&ndash;20</span><p>If the AI returned no skills at all, shows a fallback message instead of an empty list.</p></div>
+        <div class="note"><span class="range">L21&ndash;35</span><p>Otherwise, lists every skill: its name, a colored pill for its level (using the lookup table above), and the one-line evidence text underneath.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="tech-stack-grid">
+      <div class="file-head"><span class="path">frontend/components/TechStackGrid.tsx</span><span class="badge b-fe">Frontend</span></div>
+      <p class="purpose">Shows the language breakdown and the three detected technology categories as grouped pills.</p>
+<pre class="code">  1 │ import type { TechStack } from "@/lib/types";
+  2 │
+  3 │ interface TechStackGridProps {
+  4 │   techStack: TechStack;
+  5 │   languages: Record&lt;string, number&gt;;
+  6 │ }
+  7 │
+  8 │ const CATEGORY_LABELS: { key: keyof TechStack; label: string }[] = [
+  9 │   { key: "frameworks", label: "Frameworks &amp; Libraries" },
+ 10 │   { key: "tools", label: "Tools &amp; Platforms" },
+ 11 │   { key: "databases", label: "Databases" },
+ 12 │ ];
+ 13 │
+ 14 │ export default function TechStackGrid({ techStack, languages }: TechStackGridProps) {
+ 15 │   const languageEntries = Object.entries(languages);
+ 16 │
+ 17 │   return (
+ 18 │     &lt;div className="rounded-xl border border-black/10 ... p-5 shadow-sm"&gt;
+ 19 │       &lt;h3 className="text-sm font-semibold uppercase tracking-wide ..."&gt;
+ 20 │         Technology stack
+ 21 │       &lt;/h3&gt;
+ 22 │
+ 23 │       {languageEntries.length &gt; 0 &amp;&amp; (
+ 24 │         &lt;div className="mt-3"&gt;
+ 25 │           &lt;p className="text-xs font-medium text-black/50 dark:text-white/50"&gt;Languages&lt;/p&gt;
+ 26 │           &lt;div className="mt-1.5 flex flex-wrap gap-1.5"&gt;
+ 27 │             {languageEntries.map(([lang, pct]) =&gt; (
+ 28 │               &lt;span
+ 29 │                 key={lang}
+ 30 │                 className="rounded-full bg-violet-500/10 px-2.5 py-1 text-xs ..."
+ 31 │               &gt;
+ 32 │                 {lang} · {pct}%
+ 33 │               &lt;/span&gt;
+ 34 │             ))}
+ 35 │           &lt;/div&gt;
+ 36 │         &lt;/div&gt;
+ 37 │       )}
+ 38 │
+ 39 │       {CATEGORY_LABELS.map(({ key, label }) =&gt; {
+ 40 │         const items = techStack[key];
+ 41 │         if (!items || items.length === 0) return null;
+ 42 │         return (
+ 43 │           &lt;div key={key} className="mt-3"&gt;
+ 44 │             &lt;p className="text-xs font-medium text-black/50 dark:text-white/50"&gt;{label}&lt;/p&gt;
+ 45 │             &lt;div className="mt-1.5 flex flex-wrap gap-1.5"&gt;
+ 46 │               {items.map((item) =&gt; (
+ 47 │                 &lt;span
+ 48 │                   key={item}
+ 49 │                   className="rounded-full bg-black/5 dark:bg-white/10 px-2.5 py-1 text-xs ..."
+ 50 │                 &gt;
+ 51 │                   {item}
+ 52 │                 &lt;/span&gt;
+ 53 │               ))}
+ 54 │             &lt;/div&gt;
+ 55 │           &lt;/div&gt;
+ 56 │         );
+ 57 │       })}
+ 58 │     &lt;/div&gt;
+ 59 │   );
+ 60 │ }</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L8&ndash;12</span><p><code>CATEGORY_LABELS</code> lists which three <code>tech_stack</code> fields to render as sections, and the heading for each &mdash; languages are handled separately since they come with percentages.</p></div>
+        <div class="note"><span class="range">L15</span><p>Turns the <code>languages</code> object (e.g. <code>{ Python: 100.0 }</code>) into a list of name/percentage pairs so it can be looped over.</p></div>
+        <div class="note"><span class="range">L23&ndash;37</span><p>If there are any languages, shows a "Languages" section with each one as a pill showing its name and percentage.</p></div>
+        <div class="note"><span class="range">L39&ndash;57</span><p>Loops over the three categories; for each one that actually has items, renders a labeled section of pills. A category with nothing in it is skipped entirely (<code>return null</code>) instead of showing an empty heading.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="summary-card">
+      <div class="file-head"><span class="path">frontend/components/SummaryCard.tsx</span><span class="badge b-fe">Frontend</span></div>
+      <p class="purpose">The 4&ndash;5 line "skills gained" paragraph.</p>
+<pre class="code">  1 │ interface SummaryCardProps {
+  2 │   summary: string;
+  3 │ }
+  4 │
+  5 │ export default function SummaryCard({ summary }: SummaryCardProps) {
+  6 │   return (
+  7 │     &lt;div className="rounded-xl border border-black/10 ... p-5 shadow-sm"&gt;
+  8 │       &lt;h3 className="text-sm font-semibold uppercase tracking-wide ..."&gt;
+  9 │         Skills gained summary
+ 10 │       &lt;/h3&gt;
+ 11 │       &lt;p className="mt-3 whitespace-pre-line text-sm leading-relaxed ..."&gt;
+ 12 │         {summary}
+ 13 │       &lt;/p&gt;
+ 14 │     &lt;/div&gt;
+ 15 │   );
+ 16 │ }</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L1&ndash;3</span><p>Declares its one prop: the summary text.</p></div>
+        <div class="note"><span class="range">L5&ndash;16</span><p>A simple card with a heading and the summary paragraph. <code>whitespace-pre-line</code> preserves any line breaks the AI included in its answer.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="dashboard-tsx">
+      <div class="file-head"><span class="path">frontend/components/Dashboard.tsx</span><span class="badge b-fe">Frontend</span></div>
+      <p class="purpose">Lays out the four cards in a 2&times;2 grid once results arrive.</p>
+<pre class="code">  1 │ import type { AnalyzeResponse } from "@/lib/types";
+  2 │ import UserInfoCard from "./UserInfoCard";
+  3 │ import SkillCard from "./SkillCard";
+  4 │ import TechStackGrid from "./TechStackGrid";
+  5 │ import SummaryCard from "./SummaryCard";
+  6 │
+  7 │ interface DashboardProps {
+  8 │   data: AnalyzeResponse;
+  9 │ }
+ 10 │
+ 11 │ export default function Dashboard({ data }: DashboardProps) {
+ 12 │   return (
+ 13 │     &lt;div className="w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5"&gt;
+ 14 │       &lt;UserInfoCard user={data.user} repo={data.repo} /&gt;
+ 15 │       &lt;SkillCard skills={data.analysis.skill_card} /&gt;
+ 16 │       &lt;TechStackGrid techStack={data.analysis.tech_stack} languages={data.languages} /&gt;
+ 17 │       &lt;SummaryCard summary={data.analysis.summary} /&gt;
+ 18 │     &lt;/div&gt;
+ 19 │   );
+ 20 │ }</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L1&ndash;5</span><p>Imports the response type and all four card components.</p></div>
+        <div class="note"><span class="range">L7&ndash;9</span><p>Declares its one prop: the full analysis response.</p></div>
+        <div class="note"><span class="range">L11&ndash;19</span><p>Lays the four cards out in a responsive 2-column grid (a single column on small screens), passing each card exactly the slice of data it needs from the response.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="page-tsx">
+      <div class="file-head"><span class="path">frontend/app/page.tsx</span><span class="badge b-fe">Frontend</span></div>
+      <p class="purpose">The whole page: holds the app's state (loading / error / result) and decides what to show.</p>
+<pre class="code">  1 │ "use client";
+  2 │
+  3 │ import { useState } from "react";
+  4 │ import RepoForm from "@/components/RepoForm";
+  5 │ import LoadingState from "@/components/LoadingState";
+  6 │ import ErrorAlert from "@/components/ErrorAlert";
+  7 │ import Dashboard from "@/components/Dashboard";
+  8 │ import { analyzeRepository, ApiError } from "@/lib/api";
+  9 │ import type { AnalyzeResponse } from "@/lib/types";
+ 10 │
+ 11 │ export default function Home() {
+ 12 │   const [loading, setLoading] = useState(false);
+ 13 │   const [error, setError] = useState&lt;string | null&gt;(null);
+ 14 │   const [result, setResult] = useState&lt;AnalyzeResponse | null&gt;(null);
+ 15 │
+ 16 │   async function handleSubmit(repoUrl: string, githubToken: string) {
+ 17 │     setLoading(true);
+ 18 │     setError(null);
+ 19 │     setResult(null);
+ 20 │     try {
+ 21 │       const data = await analyzeRepository({
+ 22 │         repo_url: repoUrl,
+ 23 │         github_token: githubToken || undefined,
+ 24 │       });
+ 25 │       setResult(data);
+ 26 │     } catch (err) {
+ 27 │       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+ 28 │     } finally {
+ 29 │       setLoading(false);
+ 30 │     }
+ 31 │   }
+ 32 │
+ 33 │   return (
+ 34 │     &lt;main className="flex-1 w-full px-4 py-10"&gt;
+ 35 │       &lt;div className="mx-auto max-w-5xl flex flex-col items-center gap-2 mb-8 text-center"&gt;
+ 36 │         &lt;h1 className="text-2xl sm:text-3xl font-bold"&gt;GitHub Profile Analyzer&lt;/h1&gt;
+ 37 │         &lt;p className="text-sm text-black/60 dark:text-white/60 max-w-xl"&gt;
+ 38 │           Paste a public GitHub repository URL to generate a developer skill profile,
+ 39 │           tech stack breakdown, and a summary of the skills demonstrated in that repo.
+ 40 │         &lt;/p&gt;
+ 41 │       &lt;/div&gt;
+ 42 │
+ 43 │       &lt;div className="flex flex-col gap-6"&gt;
+ 44 │         &lt;RepoForm onSubmit={handleSubmit} loading={loading} /&gt;
+ 45 │         {loading &amp;&amp; &lt;LoadingState /&gt;}
+ 46 │         {error &amp;&amp; &lt;ErrorAlert message={error} /&gt;}
+ 47 │         {result &amp;&amp; &lt;Dashboard data={result} /&gt;}
+ 48 │       &lt;/div&gt;
+ 49 │     &lt;/main&gt;
+ 50 │   );
+ 51 │ }</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L1</span><p>Client Component, for the same reason as <code>RepoForm</code> &mdash; it uses state and event handlers.</p></div>
+        <div class="note"><span class="range">L3&ndash;9</span><p>Imports React's <code>useState</code>, all the UI components, the API function and error class, and the response type.</p></div>
+        <div class="note"><span class="range">L11&ndash;14</span><p>Three pieces of page-level state: whether a request is loading, any error message, and the successful result &mdash; all starting out empty.</p></div>
+        <div class="note"><span class="range">L16&ndash;31</span><p><code>handleSubmit</code> is passed down to <code>RepoForm</code>. It turns loading on and clears any old error/result, calls the backend, and on success stores the result. On failure it stores a readable message &mdash; using the thrown <code>ApiError</code>'s own message if that's what failed, otherwise a generic fallback. The <code>finally</code> block always turns loading back off, whether the call succeeded or failed.</p></div>
+        <div class="note"><span class="range">L33&ndash;41</span><p>The page header: the title and a one-line explanation of what the tool does.</p></div>
+        <div class="note"><span class="range">L43&ndash;48</span><p>The main content area: the form is always shown, and the loading spinner, error box, or dashboard is shown conditionally depending on the current state.</p></div>
+      </div>
+    </section>
+
+    <section class="file" id="layout-tsx">
+      <div class="file-head"><span class="path">frontend/app/layout.tsx</span><span class="badge b-fe">Frontend</span></div>
+      <p class="purpose">The root wrapper every page renders inside &mdash; fonts, page title, and the base HTML structure.</p>
+<pre class="code">  1 │ import type { Metadata } from "next";
+  2 │ import { Geist, Geist_Mono } from "next/font/google";
+  3 │ import "./globals.css";
+  4 │
+  5 │ const geistSans = Geist({
+  6 │   variable: "--font-geist-sans",
+  7 │   subsets: ["latin"],
+  8 │ });
+  9 │
+ 10 │ const geistMono = Geist_Mono({
+ 11 │   variable: "--font-geist-mono",
+ 12 │   subsets: ["latin"],
+ 13 │ });
+ 14 │
+ 15 │ export const metadata: Metadata = {
+ 16 │   title: "GitHub Profile Analyzer",
+ 17 │   description: "Analyze a GitHub repository and generate a developer skill profile.",
+ 18 │ };
+ 19 │
+ 20 │ export default function RootLayout({
+ 21 │   children,
+ 22 │ }: Readonly&lt;{
+ 23 │   children: React.ReactNode;
+ 24 │ }&gt;) {
+ 25 │   return (
+ 26 │     &lt;html
+ 27 │       lang="en"
+ 28 │       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+ 29 │     &gt;
+ 30 │       &lt;body className="min-h-full flex flex-col"&gt;{children}&lt;/body&gt;
+ 31 │     &lt;/html&gt;
+ 32 │   );
+ 33 │ }</pre>
+      <div class="notes">
+        <div class="note"><span class="range">L1&ndash;3</span><p>Imports Next.js's <code>Metadata</code> type, two Google fonts (Geist for regular text, Geist Mono for monospace), and the global stylesheet.</p></div>
+        <div class="note"><span class="range">L5&ndash;13</span><p>Loads both fonts and exposes each as a CSS variable, so they can be referenced anywhere in the stylesheet.</p></div>
+        <div class="note"><span class="range">L15&ndash;18</span><p>Sets the page's browser tab title and meta description.</p></div>
+        <div class="note"><span class="range">L20&ndash;33</span><p>The root layout every page is wrapped in. Applies both font variables and an "antialiased" text style to the <code>&lt;html&gt;</code> tag, and makes <code>&lt;body&gt;</code> a full-height flex column so page content can grow to fill the screen.</p></div>
+      </div>
+    </section>
+
+    <div class="wrapup" id="wrapup">
+      <h2>Putting it all together</h2>
+      <p>Reading top to bottom, here's the full journey one click takes through this codebase:</p>
+      <ol>
+        <li><b>page.tsx</b> holds the URL the user typed and calls <b>api.ts</b>, which POSTs it to the backend.</li>
+        <li><b>main.py</b> receives the request and hands it to <b>analyze.py</b>.</li>
+        <li><b>analyze.py</b> calls <b>url_parser.py</b> to split the URL into owner/repo.</li>
+        <li>It then calls <b>github_service.py</b>, which fires off parallel requests to GitHub for the repo, the user, languages, the README, and any dependency files.</li>
+        <li>That data is handed to <b>llm_service.py</b>, which writes a briefing and asks OpenAI for a skill card, tech stack, and summary in a fixed JSON shape.</li>
+        <li><b>analyze.py</b> combines both results using the schemas in <b>schemas.py</b> and returns one JSON object.</li>
+        <li>Back in <b>page.tsx</b>, that object becomes the <code>result</code> state, which <b>Dashboard.tsx</b> splits across <b>UserInfoCard</b>, <b>SkillCard</b>, <b>TechStackGrid</b>, and <b>SummaryCard</b> &mdash; the four cards the user actually sees.</li>
+      </ol>
+      <p>Every step in that chain has its own error handling, so a bad URL, a missing repo, a GitHub rate limit, or an OpenAI failure each produce a clear message instead of a broken page.</p>
+    </div>
+  </main>
+</div>

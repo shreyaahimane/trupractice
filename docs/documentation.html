@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>GitHub Profile Analyzer — Project Documentation</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    color: #1f2430;
+    font-size: 11.5px;
+    line-height: 1.55;
+    margin: 0;
+  }
+  h1, h2, h3, h4 { color: #10254a; font-weight: 700; margin: 0 0 8px 0; }
+  h1 { font-size: 26px; }
+  h2 {
+    font-size: 18px;
+    border-bottom: 2px solid #2f5fd6;
+    padding-bottom: 6px;
+    margin-top: 0;
+  }
+  h3 { font-size: 14px; color: #2f5fd6; margin-top: 18px; }
+  p { margin: 6px 0 10px 0; }
+  section { page-break-before: always; padding-top: 4px; }
+  section:first-of-type { page-break-before: avoid; }
+  .no-break { page-break-inside: avoid; }
+  .muted { color: #5b6472; }
+  .tag {
+    display: inline-block;
+    background: #eaf0ff;
+    color: #2f5fd6;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 10.5px;
+    font-weight: 600;
+    margin: 2px 4px 2px 0;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px 0; font-size: 11px; }
+  th, td { border: 1px solid #d8dee9; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #10254a; color: #ffffff; font-weight: 600; }
+  tr:nth-child(even) td { background: #f5f7fb; }
+  code, pre {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 10.5px;
+  }
+  pre {
+    background: #10254a;
+    color: #e6ecff;
+    border-radius: 8px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  .pill-code {
+    background: #eef1f7;
+    border: 1px solid #d8dee9;
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-family: "Consolas", monospace;
+    font-size: 10.5px;
+  }
+  .box {
+    border: 1px solid #d8dee9;
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #fbfcfe;
+    margin: 10px 0;
+  }
+  .flow-step {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    border: 1px solid #d8dee9;
+    border-left: 5px solid #2f5fd6;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin: 8px 0;
+    background: #fbfcfe;
+  }
+  .flow-num {
+    flex: 0 0 auto;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #2f5fd6;
+    color: white;
+    font-weight: 700;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .diagram-box {
+    border: 1.5px solid #2f5fd6;
+    background: #eaf0ff;
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 11px;
+    color: #10254a;
+  }
+  .diagram-box.alt { background: #fff2e6; border-color: #d97706; color: #7c3a05; }
+  .arrow-right { font-size: 18px; color: #2f5fd6; text-align: center; }
+  .arrow-down { font-size: 18px; color: #2f5fd6; text-align: center; }
+  .tree {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .tree-row { display: grid; grid-template-columns: 22% 6% 22% 6% 22% 6% auto; align-items: center; gap: 4px; }
+  .cover {
+    height: 245mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: linear-gradient(160deg, #10254a 0%, #1c3a73 55%, #2f5fd6 100%);
+    color: white;
+    border-radius: 14px;
+    margin: -6mm -4mm 0 -4mm;
+    padding: 0 20mm;
+  }
+  .cover .badge {
+    width: 84px; height: 84px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.12);
+    border: 1.5px solid rgba(255,255,255,0.4);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 22px;
+  }
+  .cover h1 { color: white; font-size: 34px; margin-bottom: 8px; }
+  .cover .subtitle { font-size: 15px; color: #d7e2ff; margin-bottom: 30px; }
+  .cover .meta { font-size: 11.5px; color: #b9caf7; margin-top: 40px; }
+  .cover .divider { width: 60px; height: 3px; background: #ffffff; opacity: 0.6; margin: 18px 0; border-radius: 2px; }
+  .toc-item { display: flex; justify-content: space-between; border-bottom: 1px dotted #c3cbdb; padding: 6px 0; font-size: 12px; }
+  .footer-note { color: #5b6472; font-size: 10px; text-align: center; margin-top: 24px; }
+  .dash-mock {
+    border: 1px solid #d8dee9;
+    border-radius: 10px;
+    padding: 14px;
+    background: #ffffff;
+  }
+  .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .dash-card { border: 1px solid #e2e6ee; border-radius: 8px; padding: 10px 12px; background: #fcfdff; }
+  .dash-card h4 { font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; color: #5b6472; margin-bottom: 6px; }
+  .avatar-circle { width: 46px; height: 46px; border-radius: 50%; background: #cdd8f2; display:inline-block; vertical-align: middle; }
+  .stat { display: inline-block; width: 32%; text-align: center; }
+  .stat b { display: block; font-size: 14px; }
+  .stat span { font-size: 9.5px; color: #5b6472; }
+  .chip { display: inline-block; background: #eef1f7; border-radius: 999px; padding: 2px 8px; font-size: 9.5px; margin: 2px 3px 0 0; }
+  .chip.lang { background: #f1e9ff; color: #6b32c9; }
+  .chip.level-adv { background: #e3f8ef; color: #0f7a4d; }
+  .chip.level-int { background: #e7effe; color: #1f52b8; }
+  ul { margin: 6px 0 10px 22px; padding: 0; }
+  li { margin: 3px 0; }
+</style>
+</head>
+<body>
+
+<!-- COVER PAGE -->
+<section class="cover" style="page-break-before: avoid;">
+  <div class="badge">
+    <svg width="42" height="42" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.5v-1.94c-2.78.62-3.37-1.36-3.37-1.36-.46-1.18-1.11-1.5-1.11-1.5-.9-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.9 1.56 2.35 1.11 2.92.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.13-4.56-5.02 0-1.11.39-2.02 1.03-2.73-.1-.26-.45-1.31.1-2.72 0 0 .84-.27 2.75 1.05a9.3 9.3 0 0 1 5 0c1.9-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.46.1 2.72.64.71 1.03 1.62 1.03 2.73 0 3.9-2.34 4.76-4.57 5.01.36.32.68.94.68 1.9v2.82c0 .28.18.61.69.5C19.14 20.6 22 16.77 22 12.25 22 6.58 17.52 2 12 2Z" fill="white"/>
+    </svg>
+  </div>
+  <h1>GitHub Profile Analyzer</h1>
+  <div class="subtitle">Full-Stack Developer Skill Analysis Platform</div>
+  <div class="divider"></div>
+  <div style="font-size: 13px; color: #eef2ff;">Next.js &nbsp;•&nbsp; FastAPI &nbsp;•&nbsp; GitHub REST API &nbsp;•&nbsp; OpenAI</div>
+  <div class="meta">Project Documentation&nbsp;&nbsp;|&nbsp;&nbsp;Prepared for Team Presentation<br/>July 2026</div>
+</section>
+
+<!-- TABLE OF CONTENTS -->
+<section>
+  <h2>Table of Contents</h2>
+  <div class="toc-item"><span>1. Project Overview</span><span>3</span></div>
+  <div class="toc-item"><span>2. Objective</span><span>3</span></div>
+  <div class="toc-item"><span>3. System Architecture</span><span>4</span></div>
+  <div class="toc-item"><span>4. Technology Stack</span><span>5</span></div>
+  <div class="toc-item"><span>5. Complete Workflow</span><span>6</span></div>
+  <div class="toc-item"><span>6. Frontend Flow</span><span>7</span></div>
+  <div class="toc-item"><span>7. Backend Flow</span><span>8</span></div>
+  <div class="toc-item"><span>8. GitHub API Integration</span><span>9</span></div>
+  <div class="toc-item"><span>9. LLM (OpenAI) Workflow</span><span>10</span></div>
+  <div class="toc-item"><span>10. Folder Structure</span><span>11</span></div>
+  <div class="toc-item"><span>11. API Flow &amp; Example</span><span>12</span></div>
+  <div class="toc-item"><span>12. Dashboard Explanation</span><span>13</span></div>
+  <div class="toc-item"><span>13. Error Handling</span><span>14</span></div>
+  <div class="toc-item"><span>14. Execution Flow (Setup &amp; Run)</span><span>15</span></div>
+  <div class="toc-item"><span>15. Conclusion</span><span>16</span></div>
+</section>
+
+<!-- 1 & 2. OVERVIEW + OBJECTIVE -->
+<section>
+  <h2>1. Project Overview</h2>
+  <p>
+    <b>GitHub Profile Analyzer</b> is a full-stack web application that takes a public GitHub
+    repository URL and automatically generates a developer skill profile from it. The system
+    fetches repository metadata directly from GitHub, sends a summarized context to an OpenAI
+    language model, and presents the result as a clean, easy-to-read dashboard.
+  </p>
+  <p>
+    Instead of manually reading through a repository's code and README to judge what skills it
+    demonstrates, a user can paste a URL and get an instant, structured answer: who owns the
+    repository, what technologies it uses, what skills it reflects, and a short written summary
+    of what a developer would gain by working on it.
+  </p>
+
+  <h2 style="margin-top: 26px;">2. Objective</h2>
+  <p>The project was built with the following goals in mind:</p>
+  <ul>
+    <li>Analyze any public GitHub repository from just its URL — no cloning, no manual setup.</li>
+    <li>Automatically infer the technology stack and developer skills using an LLM (OpenAI).</li>
+    <li>Present the analysis on a professional, presentation-ready dashboard.</li>
+    <li>Keep the system <b>stateless</b> and lightweight — no database, fast to run locally.</li>
+    <li>Handle real-world edge cases gracefully (invalid URLs, missing repos, rate limits).</li>
+  </ul>
+  <div class="box no-break">
+    <b>In one line:</b> Paste a GitHub repo URL → get a GitHub profile, skill card, tech stack,
+    and a 4–5 line skills summary, generated automatically.
+  </div>
+</section>
+
+<!-- 3. ARCHITECTURE -->
+<section>
+  <h2>3. System Architecture</h2>
+  <p>
+    The application follows a simple three-tier architecture: a browser-based frontend, a
+    backend API service, and two external data sources (GitHub and OpenAI). There is no
+    database — every analysis is generated fresh from live data.
+  </p>
+
+  <svg viewBox="0 0 900 300" width="100%" height="300" style="margin: 14px 0;">
+    <defs>
+      <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L0,6 L9,3 z" fill="#2f5fd6" />
+      </marker>
+    </defs>
+
+    <!-- Browser -->
+    <rect x="10" y="110" width="150" height="70" rx="10" fill="#eaf0ff" stroke="#2f5fd6" stroke-width="1.5"/>
+    <text x="85" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#10254a">User</text>
+    <text x="85" y="158" text-anchor="middle" font-size="10.5" fill="#39476b">(Web Browser)</text>
+
+    <!-- Frontend -->
+    <rect x="220" y="105" width="190" height="80" rx="10" fill="#eaf0ff" stroke="#2f5fd6" stroke-width="1.5"/>
+    <text x="315" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#10254a">Next.js Frontend</text>
+    <text x="315" y="147" text-anchor="middle" font-size="10" fill="#39476b">Repo URL form + Dashboard</text>
+    <text x="315" y="163" text-anchor="middle" font-size="9.5" fill="#5b6472">localhost:3000</text>
+
+    <!-- Backend -->
+    <rect x="470" y="105" width="200" height="80" rx="10" fill="#eaf0ff" stroke="#2f5fd6" stroke-width="1.5"/>
+    <text x="570" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#10254a">FastAPI Backend</text>
+    <text x="570" y="145" text-anchor="middle" font-size="10" fill="#39476b">/api/analyze endpoint</text>
+    <text x="570" y="161" text-anchor="middle" font-size="9.5" fill="#5b6472">localhost:8000</text>
+
+    <!-- GitHub API -->
+    <rect x="730" y="30" width="160" height="65" rx="10" fill="#fff2e6" stroke="#d97706" stroke-width="1.5"/>
+    <text x="810" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7c3a05">GitHub REST API</text>
+    <text x="810" y="72" text-anchor="middle" font-size="9.5" fill="#8a5417">Repo, user, files</text>
+
+    <!-- OpenAI API -->
+    <rect x="730" y="205" width="160" height="65" rx="10" fill="#fff2e6" stroke="#d97706" stroke-width="1.5"/>
+    <text x="810" y="230" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7c3a05">OpenAI API</text>
+    <text x="810" y="247" text-anchor="middle" font-size="9.5" fill="#8a5417">Structured skill analysis</text>
+
+    <!-- Arrows -->
+    <line x1="160" y1="145" x2="215" y2="145" stroke="#2f5fd6" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <line x1="410" y1="140" x2="465" y2="140" stroke="#2f5fd6" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <line x1="465" y1="152" x2="410" y2="152" stroke="#2f5fd6" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <line x1="670" y1="120" x2="725" y2="75" stroke="#d97706" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <line x1="725" y1="88" x2="670" y2="133" stroke="#d97706" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <line x1="670" y1="165" x2="725" y2="222" stroke="#d97706" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <line x1="725" y1="235" x2="670" y2="178" stroke="#d97706" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+    <text x="437" y="130" text-anchor="middle" font-size="8.5" fill="#5b6472">HTTPS / JSON</text>
+    <text x="700" y="95" text-anchor="middle" font-size="8.5" fill="#8a5417">REST calls</text>
+    <text x="700" y="200" text-anchor="middle" font-size="8.5" fill="#8a5417">Chat Completions</text>
+  </svg>
+
+  <p class="muted">
+    The frontend never talks to GitHub or OpenAI directly — all external calls go through the
+    FastAPI backend. This keeps the OpenAI API key private (it only ever lives on the server)
+    and gives the backend full control over error handling and data shaping.
+  </p>
+</section>
+
+<!-- 4. TECH STACK -->
+<section>
+  <h2>4. Technology Stack</h2>
+  <h3>Frontend</h3>
+  <table>
+    <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
+    <tr><td>Framework</td><td>Next.js 16 (App Router)</td><td>React framework, routing, dev server</td></tr>
+    <tr><td>UI Library</td><td>React 19</td><td>Component-based UI</td></tr>
+    <tr><td>Language</td><td>TypeScript 5</td><td>Type-safe frontend code</td></tr>
+    <tr><td>Styling</td><td>Tailwind CSS 4</td><td>Utility-first styling, dashboard layout</td></tr>
+  </table>
+
+  <h3>Backend</h3>
+  <table>
+    <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
+    <tr><td>Framework</td><td>FastAPI</td><td>REST API server, request validation, docs</td></tr>
+    <tr><td>Language</td><td>Python 3.11+</td><td>Backend logic</td></tr>
+    <tr><td>HTTP Client</td><td>httpx (async)</td><td>Calling the GitHub REST API concurrently</td></tr>
+    <tr><td>Data Validation</td><td>Pydantic v2</td><td>Request/response schemas</td></tr>
+    <tr><td>Config</td><td>pydantic-settings</td><td>Reading .env configuration</td></tr>
+    <tr><td>Server</td><td>Uvicorn</td><td>ASGI server to run FastAPI</td></tr>
+  </table>
+
+  <h3>External Services</h3>
+  <table>
+    <tr><th>Service</th><th>Used For</th><th>Notes</th></tr>
+    <tr><td>GitHub REST API v3 (2022-11-28)</td><td>Repository, user, language, and file data</td><td>Works unauthenticated (60 req/hr) or with a personal token (5,000 req/hr)</td></tr>
+    <tr><td>OpenAI Chat Completions API</td><td>Skill inference, tech stack, summary generation</td><td>Uses Structured Outputs (JSON Schema) for reliable, typed responses; default model <span class="pill-code">gpt-4o-mini</span></td></tr>
+  </table>
+</section>
+
+<!-- 5. COMPLETE WORKFLOW -->
+<section>
+  <h2>5. Complete Workflow</h2>
+  <p>From the moment a user submits a repository URL to the moment the dashboard appears, the
+  system follows eight clear steps:</p>
+
+  <div class="flow-step no-break"><div class="flow-num">1</div><div>User pastes a GitHub repository URL (and optionally a GitHub token) into the frontend form and clicks <b>Analyze repository</b>.</div></div>
+  <div class="flow-step no-break"><div class="flow-num">2</div><div>The frontend sends a <span class="pill-code">POST /api/analyze</span> request to the FastAPI backend with the URL and token.</div></div>
+  <div class="flow-step no-break"><div class="flow-num">3</div><div>The backend parses the URL to extract the repository <span class="pill-code">owner</span> and <span class="pill-code">repo</span> name.</div></div>
+  <div class="flow-step no-break"><div class="flow-num">4</div><div>The backend calls the GitHub REST API to fetch: repository details, owner profile, language breakdown, README, and dependency manifest files (e.g. <span class="pill-code">package.json</span>, <span class="pill-code">requirements.txt</span>).</div></div>
+  <div class="flow-step no-break"><div class="flow-num">5</div><div>The backend builds a compact text summary of this data and sends it to OpenAI with a strict JSON schema describing the expected output.</div></div>
+  <div class="flow-step no-break"><div class="flow-num">6</div><div>OpenAI returns a structured JSON object: a <b>skill card</b>, a <b>technology stack</b> breakdown, and a <b>4–5 line summary</b>.</div></div>
+  <div class="flow-step no-break"><div class="flow-num">7</div><div>The backend merges the GitHub data and the OpenAI analysis into one response object and sends it back to the frontend.</div></div>
+  <div class="flow-step no-break"><div class="flow-num">8</div><div>The frontend renders the full <b>Dashboard</b>: GitHub user info, skill card, technology stack, and summary — all in one view.</div></div>
+</section>
+
+<!-- 6. FRONTEND FLOW -->
+<section>
+  <h2>6. Frontend Flow</h2>
+  <p>
+    The frontend is a single-page experience built with Next.js. It has three UI states — idle
+    (form only), loading, and result/error — all managed with simple React state in
+    <span class="pill-code">app/page.tsx</span>.
+  </p>
+
+  <h3>Component Structure</h3>
+  <pre>app/page.tsx (state: loading, error, result)
+ ├─ components/RepoForm.tsx      → collects repo URL + optional GitHub token
+ ├─ components/LoadingState.tsx  → shown while the backend is analyzing
+ ├─ components/ErrorAlert.tsx    → shown if the backend returns an error
+ └─ components/Dashboard.tsx     → shown once analysis succeeds
+     ├─ UserInfoCard.tsx     → GitHub owner profile + repo highlights
+     ├─ SkillCard.tsx        → inferred skills with proficiency level
+     ├─ TechStackGrid.tsx    → languages, frameworks, tools, databases
+     └─ SummaryCard.tsx      → 4-5 line skills-gained summary</pre>
+
+  <h3>User Interaction Flow</h3>
+  <table>
+    <tr><th>Step</th><th>User Action</th><th>Frontend Behavior</th></tr>
+    <tr><td>1</td><td>Types/pastes a repo URL</td><td><span class="pill-code">RepoForm</span> keeps it in local state</td></tr>
+    <tr><td>2</td><td>(Optional) Adds a GitHub token</td><td>Raises the GitHub API rate limit for this request only</td></tr>
+    <tr><td>3</td><td>Clicks "Analyze repository"</td><td>Calls <span class="pill-code">lib/api.ts → analyzeRepository()</span>, shows <span class="pill-code">LoadingState</span></td></tr>
+    <tr><td>4</td><td>Waits</td><td>Backend processes the request (GitHub + OpenAI calls)</td></tr>
+    <tr><td>5</td><td>Sees the result</td><td>On success, renders <span class="pill-code">Dashboard</span>; on failure, renders <span class="pill-code">ErrorAlert</span> with a clear message</td></tr>
+  </table>
+</section>
+
+<!-- 7. BACKEND FLOW -->
+<section>
+  <h2>7. Backend Flow</h2>
+  <p>The backend is organized into clear layers, each with a single responsibility:</p>
+
+  <pre>app/main.py                    → FastAPI app, CORS setup, includes the router
+ └─ app/routers/analyze.py      → POST /api/analyze (orchestrates the whole request)
+     ├─ app/utils/url_parser.py      → extracts (owner, repo) from any GitHub URL format
+     ├─ app/services/github_service.py → fetches all GitHub data (async, parallel calls)
+     ├─ app/services/llm_service.py    → builds context, calls OpenAI, parses result
+     └─ app/models/schemas.py          → validates and shapes the final JSON response</pre>
+
+  <h3>Request Lifecycle Inside the Backend</h3>
+  <div class="flow-step no-break"><div class="flow-num">1</div><div>FastAPI validates the incoming request body against the <span class="pill-code">AnalyzeRequest</span> schema.</div></div>
+  <div class="flow-step no-break"><div class="flow-num">2</div><div><span class="pill-code">url_parser.py</span> extracts owner/repo, or raises a 400 error for invalid input.</div></div>
+  <div class="flow-step no-break"><div class="flow-num">3</div><div><span class="pill-code">github_service.py</span> opens one async HTTP client and fires off parallel requests to GitHub for repo info, user info, languages, root file listing, and README.</div></div>
+  <div class="flow-step no-break"><div class="flow-num">4</div><div>Based on the root file listing, it fetches any dependency manifest files it recognizes (e.g. <span class="pill-code">package.json</span>) and checks for a <span class="pill-code">Dockerfile</span> and CI workflows.</div></div>
+  <div class="flow-step no-break"><div class="flow-num">5</div><div><span class="pill-code">llm_service.py</span> compiles all of this into a text context and sends one Chat Completions request to OpenAI with a strict JSON schema.</div></div>
+  <div class="flow-step no-break"><div class="flow-num">6</div><div>The router assembles the final <span class="pill-code">AnalyzeResponse</span> and FastAPI serializes it back to the frontend as JSON.</div></div>
+</section>
+
+<!-- 8. GITHUB API INTEGRATION -->
+<section>
+  <h2>8. GitHub API Integration</h2>
+  <p>
+    The backend uses the GitHub REST API exclusively — no repository is ever cloned to disk.
+    This keeps the system fast, stateless, and free of disk cleanup concerns.
+  </p>
+
+  <table>
+    <tr><th>Endpoint</th><th>Data Retrieved</th></tr>
+    <tr><td><span class="pill-code">GET /repos/{owner}/{repo}</span></td><td>Description, stars, forks, primary language, topics, timestamps</td></tr>
+    <tr><td><span class="pill-code">GET /users/{owner}</span></td><td>Name, avatar, bio, company, location, followers/following, public repo count</td></tr>
+    <tr><td><span class="pill-code">GET /repos/{owner}/{repo}/languages</span></td><td>Byte-count breakdown per programming language</td></tr>
+    <tr><td><span class="pill-code">GET /repos/{owner}/{repo}/contents</span></td><td>Root directory listing (used to detect manifest files, Dockerfile, .github folder)</td></tr>
+    <tr><td><span class="pill-code">GET /repos/{owner}/{repo}/readme</span></td><td>README content (base64-decoded, truncated for the LLM)</td></tr>
+    <tr><td><span class="pill-code">GET /repos/{owner}/{repo}/contents/{file}</span></td><td>Individual manifest files: package.json, requirements.txt, pyproject.toml, go.mod, Cargo.toml, pom.xml, Gemfile, composer.json, etc.</td></tr>
+    <tr><td><span class="pill-code">GET /repos/{owner}/{repo}/contents/.github/workflows</span></td><td>Presence of CI/CD pipelines</td></tr>
+  </table>
+
+  <h3>Reliability Details</h3>
+  <ul>
+    <li><b>Authentication is optional.</b> Without a token, GitHub allows 60 requests/hour per IP. Users can paste a personal access token in the UI to raise this to 5,000/hour — the token is forwarded per-request and never stored.</li>
+    <li><b>Redirects are followed.</b> Renamed repositories (e.g. an org transferring ownership) return an HTTP redirect from GitHub; the client follows these automatically so data is never silently wrong.</li>
+    <li><b>Missing data degrades gracefully.</b> A repository without a README, without recognizable manifest files, or with an empty root directory does not fail the request — those fields are simply empty.</li>
+    <li><b>Rate limits and errors surface clearly.</b> A 403 rate-limit response from GitHub is detected and returned to the user as a friendly, actionable message instead of a generic failure.</li>
+  </ul>
+</section>
+
+<!-- 9. LLM WORKFLOW -->
+<section>
+  <h2>9. LLM (OpenAI) Workflow</h2>
+  <p>
+    Once GitHub data is collected, it is turned into a compact, readable text context and sent
+    to OpenAI in a single request. The model is instructed — and structurally constrained — to
+    return exactly the fields the dashboard needs.
+  </p>
+
+  <h3>Context Sent to the Model</h3>
+  <ul>
+    <li>Repository name, description, primary language, topics, star/fork counts</li>
+    <li>Language breakdown (% of code per language)</li>
+    <li>Presence of a Dockerfile and CI workflows</li>
+    <li>Contents of any dependency manifest files found</li>
+    <li>A README excerpt (truncated to keep the request efficient)</li>
+  </ul>
+
+  <h3>Structured Output Schema</h3>
+  <p>The request uses OpenAI's <b>Structured Outputs</b> feature, which forces the model's
+  response to strictly match a JSON Schema — eliminating free-text parsing errors.</p>
+  <pre>{
+  "skill_card": [
+    { "skill": "string", "level": "Beginner|Intermediate|Advanced", "evidence": "string" }
+  ],
+  "tech_stack": {
+    "languages": ["string"], "frameworks": ["string"],
+    "tools": ["string"], "databases": ["string"]
+  },
+  "summary": "string (4-5 lines)"
+}</pre>
+
+  <h3>Guiding Principle</h3>
+  <div class="box no-break">
+    The system prompt explicitly instructs the model to <b>ground every claim in the provided
+    evidence</b> and to omit a skill rather than guess when evidence is thin. This keeps the
+    analysis trustworthy instead of generic.
+  </div>
+</section>
+
+<!-- 10. FOLDER STRUCTURE -->
+<section>
+  <h2>10. Folder Structure</h2>
+  <pre>trupractice/
+├── README.md
+├── backend/
+│   ├── requirements.txt
+│   ├── .env.example
+│   └── app/
+│       ├── main.py                 # FastAPI app + CORS setup
+│       ├── config.py                # Settings (OpenAI key, model, CORS origins)
+│       ├── routers/
+│       │   └── analyze.py           # POST /api/analyze endpoint
+│       ├── services/
+│       │   ├── github_service.py    # GitHub REST API integration
+│       │   └── llm_service.py       # OpenAI Structured Outputs integration
+│       ├── models/
+│       │   └── schemas.py           # Pydantic request/response models
+│       └── utils/
+│           └── url_parser.py        # GitHub URL parsing
+└── frontend/
+    ├── app/
+    │   ├── layout.tsx
+    │   ├── page.tsx                  # Main page: form + dashboard
+    │   └── globals.css
+    ├── components/
+    │   ├── RepoForm.tsx
+    │   ├── Dashboard.tsx
+    │   ├── UserInfoCard.tsx
+    │   ├── SkillCard.tsx
+    │   ├── TechStackGrid.tsx
+    │   ├── SummaryCard.tsx
+    │   ├── LoadingState.tsx
+    │   └── ErrorAlert.tsx
+    ├── lib/
+    │   ├── api.ts                    # fetch wrapper to the backend
+    │   └── types.ts                  # shared TypeScript types
+    └── .env.local.example</pre>
+</section>
+
+<!-- 11. API FLOW -->
+<section>
+  <h2>11. API Flow &amp; Example</h2>
+  <h3>Endpoint</h3>
+  <table>
+    <tr><th>Method</th><th>Path</th><th>Description</th></tr>
+    <tr><td>POST</td><td><span class="pill-code">/api/analyze</span></td><td>Analyzes a GitHub repository and returns the full dashboard payload</td></tr>
+    <tr><td>GET</td><td><span class="pill-code">/health</span></td><td>Simple health check used to confirm the backend is running</td></tr>
+  </table>
+
+  <h3>Example Request</h3>
+  <pre>POST /api/analyze
+Content-Type: application/json
+
+{
+  "repo_url": "https://github.com/fastapi/fastapi",
+  "github_token": null
+}</pre>
+
+  <h3>Example Response (trimmed)</h3>
+  <pre>{
+  "user": {
+    "login": "fastapi", "name": "FastAPI", "followers": 3482,
+    "public_repos": 10, "html_url": "https://github.com/fastapi"
+  },
+  "repo": {
+    "full_name": "fastapi/fastapi",
+    "description": "FastAPI framework, high performance, easy to learn, fast to code...",
+    "stargazers_count": 100166, "forks_count": 9559, "language": "Python"
+  },
+  "languages": { "Python": 100.0, "JavaScript": 0.0 },
+  "analysis": {
+    "skill_card": [
+      { "skill": "API Development", "level": "Advanced",
+        "evidence": "The repository focuses on building high-performance APIs using FastAPI." }
+    ],
+    "tech_stack": {
+      "languages": ["Python"], "frameworks": ["FastAPI", "Starlette", "Pydantic"],
+      "tools": [], "databases": []
+    },
+    "summary": "Working on the FastAPI repository provides developers with advanced Python
+      programming skills, particularly in API development and asynchronous programming..."
+  }
+}</pre>
+</section>
+
+<!-- 12. DASHBOARD EXPLANATION -->
+<section>
+  <h2>12. Dashboard Explanation</h2>
+  <p>The dashboard is a 2×2 grid of cards, each answering one question about the analyzed repository:</p>
+
+  <div class="dash-mock no-break">
+    <div class="dash-grid">
+      <div class="dash-card">
+        <h4>GitHub User Info</h4>
+        <span class="avatar-circle"></span>
+        <b style="margin-left:6px;">FastAPI</b> <span class="muted">@fastapi</span>
+        <p class="muted" style="margin:4px 0;">FastAPI and friends open source projects.</p>
+        <div><span class="stat"><b>10</b><span>Repos</span></span><span class="stat"><b>3482</b><span>Followers</span></span><span class="stat"><b>0</b><span>Following</span></span></div>
+      </div>
+      <div class="dash-card">
+        <h4>Skill Card</h4>
+        <div><b>Python Programming</b> <span class="chip level-adv">Advanced</span></div>
+        <div><b>API Development</b> <span class="chip level-adv">Advanced</span></div>
+        <div><b>Async Programming</b> <span class="chip level-int">Intermediate</span></div>
+      </div>
+      <div class="dash-card">
+        <h4>Technology Stack</h4>
+        <span class="chip lang">Python · 100%</span>
+        <div style="margin-top:4px;"><span class="chip">FastAPI</span><span class="chip">Starlette</span><span class="chip">Pydantic</span></div>
+      </div>
+      <div class="dash-card">
+        <h4>Skills Gained Summary</h4>
+        <p style="margin:0; font-size:10px;">Working on this repository builds advanced Python and API development skills, along with async programming and CI/CD familiarity.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Card Descriptions</h3>
+  <table>
+    <tr><th>Card</th><th>Purpose</th></tr>
+    <tr><td>GitHub User Info</td><td>Shows the repository owner's public profile (avatar, name, bio, follower stats) plus a quick summary of the analyzed repository (stars, forks, topics).</td></tr>
+    <tr><td>Skill Card</td><td>Lists specific skills the repository demonstrates, each with a proficiency level and a one-line piece of evidence explaining why.</td></tr>
+    <tr><td>Technology Stack</td><td>Breaks down languages by percentage of code, plus detected frameworks, tools, and databases.</td></tr>
+    <tr><td>Skills Gained Summary</td><td>A 4–5 line, plain-English paragraph summarizing what a developer would learn or demonstrate by working on this repository.</td></tr>
+  </table>
+</section>
+
+<!-- 13. ERROR HANDLING -->
+<section>
+  <h2>13. Error Handling</h2>
+  <p>Every failure point in the pipeline is caught and translated into a clear, user-facing message instead of a raw crash:</p>
+  <table>
+    <tr><th>Scenario</th><th>HTTP Status</th><th>User-Facing Message</th></tr>
+    <tr><td>Malformed or invalid repository URL</td><td>400</td><td>"Invalid GitHub repository URL. Expected a format like https://github.com/owner/repo."</td></tr>
+    <tr><td>Repository or user does not exist</td><td>404</td><td>"Repository '...' not found on GitHub."</td></tr>
+    <tr><td>GitHub API rate limit exceeded</td><td>429</td><td>"GitHub API rate limit exceeded. Provide a personal access token to increase the limit."</td></tr>
+    <tr><td>Invalid GitHub token supplied</td><td>401</td><td>"Invalid GitHub token provided."</td></tr>
+    <tr><td>OpenAI key missing or invalid</td><td>500</td><td>"Invalid OpenAI API key configured on the server."</td></tr>
+    <tr><td>OpenAI rate limit / quota exceeded</td><td>429</td><td>"OpenAI rate limit or quota exceeded. Try again later."</td></tr>
+    <tr><td>Network failure reaching GitHub or OpenAI</td><td>502</td><td>"Failed to reach GitHub API" / "OpenAI API error"</td></tr>
+    <tr><td>Backend unreachable from the browser</td><td>— (client-side)</td><td>"Could not reach the analysis server. Is the backend running?"</td></tr>
+  </table>
+  <p class="muted">All GitHub-related errors are raised as a typed <span class="pill-code">GithubServiceError</span>, and all OpenAI-related errors as a typed <span class="pill-code">LlmServiceError</span> — both are caught in the router and converted into the appropriate HTTP response, so the frontend always receives a clean, readable <span class="pill-code">detail</span> message.</p>
+</section>
+
+<!-- 14. EXECUTION FLOW -->
+<section>
+  <h2>14. Execution Flow (Setup &amp; Run)</h2>
+  <h3>Backend</h3>
+  <pre>cd backend
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+
+# copy .env.example to .env and add your OpenAI key
+copy .env.example .env
+
+uvicorn app.main:app --reload --port 8000</pre>
+
+  <h3>Frontend</h3>
+  <pre>cd frontend
+npm install
+copy .env.local.example .env.local
+npm run dev</pre>
+
+  <h3>Using the App</h3>
+  <ol>
+    <li>Open <span class="pill-code">http://localhost:3000</span> in a browser.</li>
+    <li>Paste a public GitHub repository URL (e.g. <span class="pill-code">https://github.com/fastapi/fastapi</span>).</li>
+    <li>Optionally add a GitHub personal access token to avoid rate limits.</li>
+    <li>Click <b>Analyze repository</b> and view the generated dashboard.</li>
+  </ol>
+</section>
+
+<!-- 15. CONCLUSION -->
+<section>
+  <h2>15. Conclusion</h2>
+  <p>
+    GitHub Profile Analyzer demonstrates a clean, production-style integration between a
+    modern frontend, an async Python backend, a public REST API, and a large language model.
+    The architecture is intentionally simple — stateless, no database, clear separation between
+    frontend, backend, and external services — which makes it easy to run, understand, and
+    extend.
+  </p>
+  <p>The design also prioritizes reliability: every external call has explicit error handling,
+  GitHub redirects and rate limits are handled correctly, and the LLM output is constrained by
+  a strict schema so the dashboard never receives malformed data.</p>
+
+  <h3>Possible Future Enhancements</h3>
+  <ul>
+    <li>Persist past analyses in a database for history and comparison.</li>
+    <li>Support analyzing an entire GitHub profile (all repositories) instead of one repo at a time.</li>
+    <li>Add caching to avoid re-analyzing the same repository repeatedly.</li>
+    <li>Deploy the frontend and backend to production (e.g. Vercel + Render/Railway).</li>
+  </ul>
+
+  <div class="footer-note">GitHub Profile Analyzer — Project Documentation — Page prepared for internal team presentation.</div>
+</section>
+
+</body>
+</html>

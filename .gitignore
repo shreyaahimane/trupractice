@@ -1,0 +1,25 @@
+# backend
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.pyc
+backend/.venv/
+backend/venv/
+backend/.env
+
+# frontend
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+frontend/.evn
+frontend/npm-debug.log*
+
+# any stray env-like files anywhere
+**/.env
+**/.env.*
+!**/.env.example
+
+# editors/os
+.DS_Store
+
+# tooling state (not part of the project)
+.claude/
