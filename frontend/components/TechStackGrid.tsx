@@ -15,14 +15,14 @@ export default function TechStackGrid({ techStack, languages }: TechStackGridPro
   const languageEntries = Object.entries(languages);
 
   return (
-    <div className="rounded-xl border border-black/10 dark:border-white/15 bg-white/70 dark:bg-white/5 p-5 shadow-sm">
-      <h3 className="text-sm font-semibold uppercase tracking-wide text-black/60 dark:text-white/60">
+    <div className="rounded-xl border border-black/10 dark:border-blue-400/15 bg-white/70 dark:bg-slate-900/60 dark:backdrop-blur-sm p-5 shadow-sm dark:shadow-lg dark:shadow-blue-950/30">
+      <h3 className="text-sm font-semibold uppercase tracking-wide text-black/60 dark:text-blue-300/80">
         Technology stack
       </h3>
 
       {languageEntries.length > 0 && (
         <div className="mt-3">
-          <p className="text-xs font-medium text-black/50 dark:text-white/50">Languages</p>
+          <p className="text-xs font-medium text-black/50 dark:text-slate-400">Languages</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {languageEntries.map(([lang, pct]) => (
               <span
@@ -41,12 +41,12 @@ export default function TechStackGrid({ techStack, languages }: TechStackGridPro
         if (!items || items.length === 0) return null;
         return (
           <div key={key} className="mt-3">
-            <p className="text-xs font-medium text-black/50 dark:text-white/50">{label}</p>
+            <p className="text-xs font-medium text-black/50 dark:text-slate-400">{label}</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {items.map((item) => (
                 <span
                   key={item}
-                  className="rounded-full bg-black/5 dark:bg-white/10 px-2.5 py-1 text-xs text-black/70 dark:text-white/70"
+                  className="rounded-full bg-black/5 dark:bg-blue-500/10 px-2.5 py-1 text-xs text-black/70 dark:text-blue-200"
                 >
                   {item}
                 </span>

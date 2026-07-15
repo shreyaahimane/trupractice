@@ -65,7 +65,6 @@ export interface AnalyzeResponse {
 
 export interface AnalyzeRequestBody {
   repo_url: string;
-  github_token?: string;
 }
 
 export interface GithubMe {
@@ -76,4 +75,92 @@ export interface GithubMe {
   public_repos: number;
   followers: number;
   following: number;
+  scope_warning?: string | null;
 }
+
+export interface CommitInfo {
+  sha: string;
+  message: string;
+  author: string;
+  date: string | null;
+  html_url: string | null;
+  additions: number;
+  deletions: number;
+}
+
+export interface RepoActivity {
+  name: string;
+  full_name: string | null;
+  html_url: string | null;
+  language: string | null;
+  commit_count: number;
+  commits: CommitInfo[];
+}
+
+export interface PullRequestSummary {
+  total: number;
+  merged: number;
+  open: number;
+  closed: number;
+}
+
+export interface UserActivityResponse {
+  user: GithubUserInfo;
+  repos_analyzed: RepoActivity[];
+  repos_owned: number;
+  total_commits: number;
+  pull_requests: PullRequestSummary;
+  analysis: AnalysisResult;
+  token_usage: TokenUsage;
+}
+
+export interface CommitFile {
+  filename: string;
+  additions: number;
+  deletions: number;
+  status: string;
+}
+
+export interface CommitDetail {
+  sha: string;
+  message: string;
+  author: string;
+  date: string | null;
+  html_url: string | null;
+  additions: number;
+  deletions: number;
+  files: CommitFile[];
+  ai_analysis: string;
+}
+
+export interface RepoCommitsResponse {
+  repo_name: string;
+  repo_full_name: string;
+  repo_html_url: string | null;
+  language: string | null;
+  total_commits: number;
+  truncated: boolean;
+  commits: CommitDetail[];
+  token_usage: TokenUsage;
+}
+
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ChatRequestBody {
+  message: string;
+  history: ChatMessage[];
+}
+
+export interface ChatResponse {
+  reply: string;
+}
+
+export type ChatStreamEvent =
+  | { type: "tool_start"; tool: string; label: string }
+  | { type: "tool_end"; tool: string }
+  | { type: "token"; content: string }
+  | { type: "done" }
+  | { type: "error"; message: string };

@@ -7,3 +7,8 @@ pydantic-settings>=2.5
 requests>=2.32
 python-dotenv>=1.0
 itsdangerous>=2.2
+
+# Agentic chatbot (LangGraph agent + tools)
+langchain-core>=0.3
+langchain-openai>=0.2
+langgraph>=0.2

@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -6,6 +6,24 @@ from pydantic import BaseModel, ConfigDict, Field
 class AnalyzeRequest(BaseModel):
     repo_url: str = Field(..., min_length=1)
     github_token: Optional[str] = None
+
+
+class TokenLoginRequest(BaseModel):
+    token: str = Field(..., min_length=1)
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(..., min_length=1)
+    history: list[ChatMessage] = Field(default_factory=list)
+
+
+class ChatResponse(BaseModel):
+    reply: str
 
 
 class GithubUserInfo(BaseModel):
@@ -73,5 +91,71 @@ class AnalyzeResponse(BaseModel):
     user: GithubUserInfo
     repo: RepoInfo
     languages: dict[str, float]
+    analysis: AnalysisResult
+    token_usage: TokenUsage
+
+
+class CommitInfo(BaseModel):
+    sha: str
+    message: str
+    author: str
+    date: Optional[str] = None
+    html_url: Optional[str] = None
+    additions: int = 0
+    deletions: int = 0
+
+
+class RepoActivity(BaseModel):
+    name: str
+    full_name: Optional[str] = None
+    html_url: Optional[str] = None
+    language: Optional[str] = None
+    commit_count: int = 0
+    commits: list[CommitInfo] = Field(default_factory=list)
+
+
+class CommitFile(BaseModel):
+    filename: str
+    additions: int = 0
+    deletions: int = 0
+    status: str = ""
+
+
+class CommitDetail(BaseModel):
+    sha: str
+    message: str
+    author: str
+    date: Optional[str] = None
+    html_url: Optional[str] = None
+    additions: int = 0
+    deletions: int = 0
+    files: list[CommitFile] = Field(default_factory=list)
+    ai_analysis: str = ""
+
+
+class RepoCommitsResponse(BaseModel):
+    repo_name: str
+    repo_full_name: str
+    repo_html_url: Optional[str] = None
+    language: Optional[str] = None
+    total_commits: int
+    truncated: bool = False
+    commits: list[CommitDetail]
+    token_usage: TokenUsage
+
+
+class PullRequestSummary(BaseModel):
+    total: int = 0
+    merged: int = 0
+    open: int = 0
+    closed: int = 0
+
+
+class UserActivityResponse(BaseModel):
+    user: GithubUserInfo
+    repos_analyzed: list[RepoActivity]
+    repos_owned: int
+    total_commits: int
+    pull_requests: PullRequestSummary
     analysis: AnalysisResult
     token_usage: TokenUsage

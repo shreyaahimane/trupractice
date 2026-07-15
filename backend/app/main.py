@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import settings
-from app.routers import analyze, auth
+from app.routers import analyze, auth, chat
 
 app = FastAPI(title="GitHub Profile Analyzer API")
 
@@ -22,6 +22,7 @@ app.add_middleware(
 )
 
 app.include_router(analyze.router, prefix="/api")
+app.include_router(chat.router, prefix="/api")
 app.include_router(auth.router)
 
 
