@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { GITHUB_LOGIN_URL, ApiError, loginWithToken } from "@/lib/api";
+import { GITHUB_LOGIN_URL, ApiError, analyzeRepository, loginWithToken } from "@/lib/api";
+import Dashboard from "@/components/Dashboard";
+import LoadingState from "@/components/LoadingState";
+import type { AnalyzeResponse } from "@/lib/types";
 
 const PRIMARY_BUTTON =
   "rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-blue-950/40 transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gradient-to-r dark:from-blue-500 dark:to-indigo-500 dark:hover:from-blue-400 dark:hover:to-indigo-400";
@@ -16,6 +19,11 @@ export default function LoginCard({ onAuthenticated }: LoginCardProps) {
   const [token, setToken] = useState("");
   const [tokenLoading, setTokenLoading] = useState(false);
   const [tokenError, setTokenError] = useState<string | null>(null);
+
+  const [repoUrl, setRepoUrl] = useState("");
+  const [repoLoading, setRepoLoading] = useState(false);
+  const [repoError, setRepoError] = useState<string | null>(null);
+  const [repoResult, setRepoResult] = useState<AnalyzeResponse | null>(null);
 
   async function handleTokenSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -32,6 +40,30 @@ export default function LoginCard({ onAuthenticated }: LoginCardProps) {
       setTokenError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
     } finally {
       setTokenLoading(false);
+    }
+  }
+
+  async function handleRepoSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmed = repoUrl.trim();
+    if (!trimmed) return;
+
+    setRepoLoading(true);
+    setRepoError(null);
+    setRepoResult(null);
+    try {
+      const data = await analyzeRepository({ repo_url: trimmed });
+      setRepoResult(data);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) {
+        setRepoError(
+          "This repository could not be found — it may be private. Sign in with GitHub or use a Personal Access Token above to analyze private repositories."
+        );
+      } else {
+        setRepoError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+      }
+    } finally {
+      setRepoLoading(false);
     }
   }
 
@@ -132,6 +164,50 @@ export default function LoginCard({ onAuthenticated }: LoginCardProps) {
           </form>
         )}
       </div>
+
+      <div className="mt-4 flex items-center gap-3 text-xs text-black/40 dark:text-slate-500">
+        <div className="h-px flex-1 bg-black/10 dark:bg-blue-400/15" />
+        <span>OR</span>
+        <div className="h-px flex-1 bg-black/10 dark:bg-blue-400/15" />
+      </div>
+
+      <form onSubmit={handleRepoSubmit} className="mt-4 flex flex-col gap-2">
+        <label htmlFor="repo-url-anon" className="text-sm font-medium text-black dark:text-slate-200">
+          Paste GitHub Repository URL
+        </label>
+        <p className="text-xs text-black/60 dark:text-slate-400">
+          Analyze a public repository without signing in.
+        </p>
+        <div className="flex gap-2">
+          <input
+            id="repo-url-anon"
+            type="text"
+            placeholder="https://github.com/owner/repository"
+            value={repoUrl}
+            onChange={(e) => setRepoUrl(e.target.value)}
+            className="flex-1 rounded-lg border border-black/15 dark:border-blue-400/25 bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <button
+            type="submit"
+            disabled={repoLoading || !repoUrl.trim()}
+            className={`shrink-0 px-4 py-2 text-sm ${PRIMARY_BUTTON}`}
+          >
+            {repoLoading ? "Analyzing..." : "Analyze Repository"}
+          </button>
+        </div>
+        {repoError && <p className="text-xs text-red-600 dark:text-red-400">{repoError}</p>}
+      </form>
+
+      {repoLoading && (
+        <div className="mt-4">
+          <LoadingState message="Fetching repository data and generating skill analysis..." />
+        </div>
+      )}
+      {repoResult && (
+        <div className="mt-4">
+          <Dashboard data={repoResult} />
+        </div>
+      )}
     </div>
   );
 }

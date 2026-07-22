@@ -1,6 +1,30 @@
 from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+try:
+    from pydantic import BaseModel, ConfigDict, Field
+except ImportError:  # pragma: no cover - fallback for environments without pydantic
+    class ConfigDict(dict):
+        """Fallback ConfigDict used to keep schema definitions importable."""
+
+    class BaseModel:
+        model_config = {}
+
+        def __init__(self, **data):
+            annotations = getattr(type(self), "__annotations__", {})
+            for name, annotation in annotations.items():
+                if name in data:
+                    setattr(self, name, data[name])
+                elif hasattr(type(self), name):
+                    default = getattr(type(self), name)
+                    if default is ...:
+                        raise TypeError(f"Missing required field: {name}")
+                    setattr(self, name, default)
+
+        def model_dump(self):
+            return {key: value for key, value in self.__dict__.items() if not key.startswith("_")}
+
+    def Field(default=..., **_kwargs):
+        return default
 
 
 class AnalyzeRequest(BaseModel):

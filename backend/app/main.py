@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from    import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
